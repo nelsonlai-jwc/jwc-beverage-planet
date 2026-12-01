@@ -1660,6 +1660,10 @@
       "resultDone": "Selesai: {count}",
       "resultRequested": "Permohonan dihantar: {count}",
       "resultSkipped": "Dilangkau: {count}",
+      "returnTitle": "Pulangkan {count} resipi",
+      "returnNote": "Setiap resipi yang dipilih dipulangkan kepada penghantarnya dengan sebab yang sama, sama seperti Pulangkan di halaman semakannya.",
+      "returnConfirm": "Pulangkan {count}",
+      "resultReturned": "Dipulangkan: {count}",
       "errors": {
         "DUPLICATE_NAME": "outlet sudah ada minuman dengan nama dan suhu ini. Gunakan Salin pada kadnya.",
         "PREP_NOT_APPROVED": "ia menggunakan Bahan Prep yang belum diluluskan. Gunakan Salin pada kadnya untuk memilih Prep.",

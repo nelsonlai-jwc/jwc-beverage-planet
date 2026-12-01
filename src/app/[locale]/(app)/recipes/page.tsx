@@ -11,6 +11,7 @@ import { getLocalizer } from "@/lib/content/translations";
 import { CATALOGUE_STYLES, catalogueStateFromSearch, type CatalogueCard } from "@/lib/recipes/catalogue";
 import { addedStyles, getOptionLabels } from "@/lib/settings/options";
 import { MineList } from "@/components/recipes/MineList";
+import { PendingList } from "@/components/recipes/PendingList";
 import { RememberListFilters } from "@/components/recipes/RememberListFilters";
 import { recipeNameKey } from "@/lib/recipes/sync";
 import { MINE_STATUSES, mineStateFromSearch, type MineCard } from "@/lib/recipes/mine";
@@ -273,21 +274,16 @@ export default async function RecipesPage({
         {pending.length === 0 && requests.length > 0 ? null : pending.length === 0 ? (
           <p className={card}>{filtered ? t("mineEmpty") : t("pendingEmpty")}</p>
         ) : (
-          <ul className="flex flex-col gap-3">
-            {pending.map((r) => (
-              <li key={r.id}>
-                <Link href={`/recipes/${r.id}/review${filterQuery ? `?${filterQuery}` : ""}`} className={`${card} flex-row flex-wrap items-center justify-between hover:ring-2 hover:ring-black`}>
-                  <span className="flex flex-col gap-1">
-                    <span className="text-base font-semibold"><RecipeName name={r.name} temperature={r.temp} /></span>
-                    <span className="text-sm text-[#3d3f3a]">
-                      {outletName(r)} · V{r.open!.version_no} · {r.is_prep ? t("prep") : t("drink")}
-                    </span>
-                  </span>
-                  <span className="text-sm font-semibold underline">{t("review")}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <PendingList
+            cards={pending.map((r) => ({
+              id: r.id,
+              versionId: r.open!.id,
+              name: r.name,
+              temperature: r.temp,
+              meta: `${outletName(r)} · V${r.open!.version_no} · ${r.is_prep ? t("prep") : t("drink")}`,
+              href: `/recipes/${r.id}/review${filterQuery ? `?${filterQuery}` : ""}`,
+            }))}
+          />
         )}
       </div>
     );
