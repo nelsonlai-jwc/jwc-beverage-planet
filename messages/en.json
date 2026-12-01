@@ -1664,6 +1664,13 @@
       "returnNote": "Each selected recipe goes back to its submitter with this same reason, the same as Return on its review page.",
       "returnConfirm": "Return {count}",
       "resultReturned": "Returned: {count}",
+      "approveTitle": "Approve {count} recipes",
+      "approveNote": "Each selected version goes live immediately, the same as Approve on its review page. The change comparison and affected menus are shown only on each review page.",
+      "approveConfirm": "Approve {count}",
+      "resultApproved": "Approved: {count}",
+      "aiReview": "AI review",
+      "aiProgress": "AI reviewing {done}/{total}",
+      "aiFailed": "AI review failed. Try again.",
       "errors": {
         "DUPLICATE_NAME": "the outlet already has a drink with this name and temp. Use Copy on its card.",
         "PREP_NOT_APPROVED": "it uses a Prep Material that isn't approved. Use Copy on its card to choose a Prep.",

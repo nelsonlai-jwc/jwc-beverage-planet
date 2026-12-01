@@ -192,13 +192,20 @@ export async function importRecipes(rows: ImportRecipeRow[]): Promise<RecipeActi
 // Each recipe goes through the same call as its single action (same permission checks);
 // one that fails is skipped and reported, the others still go ahead.
 
-export type BulkResult = { id: string; ok: boolean; outcome?: "APPLIED" | "REQUESTED"; error?: string; message?: string };
+export type BulkResult = {
+  id: string;
+  ok: boolean;
+  outcome?: "APPLIED" | "REQUESTED";
+  error?: string;
+  message?: string;
+  details?: string;
+};
 
 const MAX_BULK = 200;
 
 function bulkFail(id: string, error: PostgrestError): BulkResult {
   const result = fail(error);
-  return result.ok ? { id, ok: true } : { id, ok: false, error: result.error, message: result.message };
+  return result.ok ? { id, ok: true } : { id, ok: false, error: result.error, message: result.message, details: result.details };
 }
 
 /** Admin only: every chosen recipe gets the same outlets (or all outlets). */
@@ -363,6 +370,33 @@ export async function bulkReturnRecipeVersions(
       continue;
     }
     await notifyReviewResult(supabase, { kind: "recipe", id: item.versionId, approved: false, reason });
+    results.push({ id: item.recipeId, ok: true });
+  }
+  refresh();
+  return results;
+}
+
+/**
+ * Pending approval list: approves every chosen version, each through the same call as the
+ * review page's Approve (same permission, recipe and cost checks, record and email).
+ */
+export async function bulkApproveRecipeVersions(
+  items: { recipeId: string; versionId: string }[],
+  idempotencyKey: string,
+): Promise<BulkResult[]> {
+  if (!items.length || items.length > MAX_BULK) return [];
+  const supabase = await createClient();
+  const results: BulkResult[] = [];
+  for (const item of items) {
+    const { error } = await supabase.rpc("approve_recipe_version", {
+      p_version_id: item.versionId,
+      p_idempotency_key: `${idempotencyKey}:${item.versionId}`,
+    });
+    if (error) {
+      results.push(bulkFail(item.recipeId, error));
+      continue;
+    }
+    await notifyReviewResult(supabase, { kind: "recipe", id: item.versionId, approved: true });
     results.push({ id: item.recipeId, ok: true });
   }
   refresh();
