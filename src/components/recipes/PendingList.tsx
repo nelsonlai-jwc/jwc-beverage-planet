@@ -1,13 +1,15 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useTranslations } from "next-intl";
-import { bulkReturnRecipeVersions } from "@/app/[locale]/(app)/recipes/actions";
+import { useMemo, useState, useTransition } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { bulkApproveRecipeVersions, bulkReturnRecipeVersions, type BulkResult } from "@/app/[locale]/(app)/recipes/actions";
+import { aiReviewRecipeVersion, type AiReview } from "@/app/[locale]/(app)/recipes/ai-review";
 import { Link, useRouter } from "@/i18n/navigation";
 import { RETURN_PRESETS } from "@/lib/recipes/return-presets";
 import { toast } from "@/components/ui/toast";
 import type { BeverageTemp } from "@/lib/recipes/types";
 import { RecipeName } from "./RecipeName";
+import { explainApprovalError } from "./ReviewActions";
 import { alertClass, card, primaryButton, secondaryButton, smallButton, textareaClass } from "./ui";
 
 export type PendingCard = {
@@ -19,16 +21,51 @@ export type PendingCard = {
   href: string;
 };
 
-type Skip = { id: string; name: string; error: string; message?: string };
+type Skip = { id: string; name: string; error: string; message?: string; details?: string };
+type AiState = { status: "running" } | { status: "failed" } | { status: "done"; review: AiReview };
+
+const verdictClass = {
+  APPROVE: "bg-brand-green/40",
+  CHECK: "bg-yellow-300",
+  RETURN: "bg-brand-red/30",
+};
+// approve_recipe_version errors that explainApprovalError turns into readable lines.
+const APPROVAL_ERRORS = ["RECIPE_INVALID", "COST_INCOMPLETE", "COST_UNAVAILABLE"];
 
 /**
- * Recipe versions waiting for approval. Select mode ticks several and returns them all
- * with one shared reason, each through the same Return as its review page.
+ * Recipe versions waiting for approval. Select mode ticks several and returns or approves
+ * them all, each through the same Return / Approve as its review page, or runs the AI
+ * pre-review on each (suggestion only, shown on the cards, not saved).
  */
 export function PendingList({ cards }: { cards: PendingCard[] }) {
   const t = useTranslations("Recipes");
+  const locale = useLocale();
   const [selecting, setSelecting] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [ai, setAi] = useState<Record<string, AiState>>({});
+  const [aiProgress, setAiProgress] = useState<{ done: number; total: number } | null>(null);
+
+  // One by one, so the free AI models are not hit with many requests at once.
+  async function runAi(targets: PendingCard[]) {
+    setAiProgress({ done: 0, total: targets.length });
+    setAi((prev) => {
+      const next = { ...prev };
+      for (const c of targets) next[c.id] = { status: "running" };
+      return next;
+    });
+    for (const [index, c] of targets.entries()) {
+      let state: AiState;
+      try {
+        const result = await aiReviewRecipeVersion(c.versionId, locale);
+        state = result.ok ? { status: "done", review: result.review } : { status: "failed" };
+      } catch {
+        state = { status: "failed" };
+      }
+      setAi((prev) => ({ ...prev, [c.id]: state }));
+      setAiProgress({ done: index + 1, total: targets.length });
+    }
+    setAiProgress(null);
+  }
 
   const selected = cards.filter((c) => picked.has(c.id));
   const allPicked = cards.length > 0 && cards.every((c) => picked.has(c.id));
@@ -88,6 +125,7 @@ export function PendingList({ cards }: { cards: PendingCard[] }) {
                   <RecipeName name={c.name} temperature={c.temperature} />
                 </span>
                 <span className="text-sm text-[#3d3f3a]">{c.meta}</span>
+                <AiResult state={ai[c.id]} />
               </span>
               <span className="text-sm font-semibold underline">{t("review")}</span>
             </Link>
@@ -99,21 +137,51 @@ export function PendingList({ cards }: { cards: PendingCard[] }) {
         <>
           {/* Room for the bar, so it never covers the last card. */}
           <div aria-hidden className="h-16" />
-          <BulkReturnBar selected={selected} onCancel={stopSelecting} />
+          <BulkBar selected={selected} onCancel={stopSelecting} onAi={() => runAi(selected)} aiProgress={aiProgress} />
         </>
       )}
     </div>
   );
 }
 
-function BulkReturnBar({ selected, onCancel }: { selected: PendingCard[]; onCancel: () => void }) {
+function AiResult({ state }: { state?: AiState }) {
+  const t = useTranslations("Recipes");
+  if (!state) return null;
+  if (state.status === "running") return <span className="text-sm font-semibold">{t("aiReview.running")}</span>;
+  if (state.status === "failed") return <span className="text-sm font-semibold text-brand-red">{t("bulk.aiFailed")}</span>;
+  const { review } = state;
+  return (
+    <span className="flex flex-wrap items-center gap-2 text-sm">
+      <span className={`rounded-full px-3 py-1 font-semibold ${verdictClass[review.verdict]}`}>
+        {t(`aiReview.verdict.${review.verdict}`)}
+      </span>
+      {review.verdict !== "APPROVE" && (review.issues[0]?.problem || review.summary) && (
+        <span>{review.issues[0] ? `${review.issues[0].where}: ${review.issues[0].problem}` : review.summary}</span>
+      )}
+    </span>
+  );
+}
+
+function BulkBar({
+  selected,
+  onCancel,
+  onAi,
+  aiProgress,
+}: {
+  selected: PendingCard[];
+  onCancel: () => void;
+  onAi: () => void;
+  aiProgress: { done: number; total: number } | null;
+}) {
   const t = useTranslations("Recipes.bulk");
   const tr = useTranslations("Recipes");
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  // One key per bar, so a double tap cannot approve twice.
+  const idempotencyKey = useMemo(() => crypto.randomUUID(), []);
+  const [open, setOpen] = useState<"return" | "approve" | null>(null);
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [report, setReport] = useState<{ done: number; skipped: Skip[] } | null>(null);
+  const [report, setReport] = useState<{ kind: "return" | "approve"; done: number; skipped: Skip[] } | null>(null);
   const [pending, startTransition] = useTransition();
 
   const reasonLines = reason.split("\n").map((line) => line.trim());
@@ -127,35 +195,64 @@ function BulkReturnBar({ selected, onCancel }: { selected: PendingCard[]; onCanc
   }
 
   const reasonText = (s: Skip) => {
+    if (s.error === "UNKNOWN" && s.message && APPROVAL_ERRORS.includes(s.message)) {
+      return explainApprovalError(tr, s.message, s.details).join(" ");
+    }
     if (t.has(`errors.${s.error}`)) return t(`errors.${s.error}`);
     if (tr.has(`actionErrors.${s.error}`)) return tr(`actionErrors.${s.error}`);
     return `${tr("actionErrors.UNKNOWN")} ${s.message ?? ""}`;
   };
+
+  function run(kind: "return" | "approve", action: () => Promise<BulkResult[]>) {
+    setError(null);
+    // Names are kept now: handled recipes leave the list after the refresh.
+    const nameOf = new Map(selected.map((c) => [c.id, c.name]));
+    startTransition(async () => {
+      const results = await action();
+      const skipped = results.filter((r) => !r.ok).map((r) => ({
+        id: r.id,
+        name: nameOf.get(r.id) ?? tr("untitled"),
+        error: r.error ?? "UNKNOWN",
+        message: r.message,
+        details: r.details,
+      }));
+      const done = results.filter((r) => r.ok).length;
+      setOpen(null);
+      if (kind === "return") setReason("");
+      setReport({ kind, done, skipped });
+      if (done > 0) toast("saved");
+      router.refresh();
+    });
+  }
 
   function sendBack() {
     if (!reason.trim()) {
       setError(tr("returnReasonRequired"));
       return;
     }
-    setError(null);
-    // Names are kept now: returned recipes leave the list after the refresh.
-    const nameOf = new Map(selected.map((c) => [c.id, c.name]));
-    startTransition(async () => {
-      const results = await bulkReturnRecipeVersions(
+    run("return", () =>
+      bulkReturnRecipeVersions(
         selected.map((c) => ({ recipeId: c.id, versionId: c.versionId })),
         reason,
-      );
-      const skipped = results
-        .filter((r) => !r.ok)
-        .map((r) => ({ id: r.id, name: nameOf.get(r.id) ?? tr("untitled"), error: r.error ?? "UNKNOWN", message: r.message }));
-      const done = results.filter((r) => r.ok).length;
-      setOpen(false);
-      setReason("");
-      setReport({ done, skipped });
-      if (done > 0) toast("saved");
-      router.refresh();
-    });
+      ),
+    );
   }
+
+  function approve() {
+    run("approve", () =>
+      bulkApproveRecipeVersions(
+        selected.map((c) => ({ recipeId: c.id, versionId: c.versionId })),
+        idempotencyKey,
+      ),
+    );
+  }
+
+  const busy = pending || aiProgress !== null;
+  const show = (panel: "return" | "approve") => {
+    setError(null);
+    setReport(null);
+    setOpen(panel);
+  };
 
   return (
     <div
@@ -167,7 +264,7 @@ function BulkReturnBar({ selected, onCancel }: { selected: PendingCard[]; onCanc
         {report && (
           <div role="status" className="flex flex-col gap-2 rounded-[12px] bg-white p-3 text-sm">
             <p className="font-semibold">
-              {t("resultReturned", { count: report.done })}
+              {t(report.kind === "return" ? "resultReturned" : "resultApproved", { count: report.done })}
               {report.skipped.length > 0 && ` · ${t("resultSkipped", { count: report.skipped.length })}`}
             </p>
             {report.skipped.length > 0 && (
@@ -182,7 +279,22 @@ function BulkReturnBar({ selected, onCancel }: { selected: PendingCard[]; onCanc
           </div>
         )}
 
-        {open && (
+        {open === "approve" && (
+          <div className="flex flex-col gap-3 rounded-[12px] bg-white p-3">
+            <p className="text-sm font-semibold">{t("approveTitle", { count: selected.length })}</p>
+            <p className="text-[13px] text-[#3d3f3a]">{t("approveNote")}</p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className={primaryButton} disabled={busy || !selected.length} onClick={approve}>
+                {t("approveConfirm", { count: selected.length })}
+              </button>
+              <button type="button" className={secondaryButton} disabled={pending} onClick={() => setOpen(null)}>
+                {t("back")}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {open === "return" && (
           <div className="flex flex-col gap-3 rounded-[12px] bg-white p-3">
             <p className="text-sm font-semibold">{t("returnTitle", { count: selected.length })}</p>
             <p className="text-[13px] text-[#3d3f3a]">{t("returnNote")}</p>
@@ -211,10 +323,10 @@ function BulkReturnBar({ selected, onCancel }: { selected: PendingCard[]; onCanc
               <textarea value={reason} onChange={(e) => setReason(e.target.value)} className={textareaClass} />
             </label>
             <div className="flex flex-wrap gap-2">
-              <button type="button" className={primaryButton} disabled={pending || !selected.length} onClick={sendBack}>
+              <button type="button" className={primaryButton} disabled={busy || !selected.length} onClick={sendBack}>
                 {t("returnConfirm", { count: selected.length })}
               </button>
-              <button type="button" className={secondaryButton} disabled={pending} onClick={() => setOpen(false)}>
+              <button type="button" className={secondaryButton} disabled={pending} onClick={() => setOpen(null)}>
                 {t("back")}
               </button>
             </div>
@@ -229,21 +341,22 @@ function BulkReturnBar({ selected, onCancel }: { selected: PendingCard[]; onCanc
 
         <div className="flex flex-wrap items-center gap-2">
           <span className="mr-auto text-sm font-semibold" aria-live="polite">
-            {pending ? t("working") : t("selected", { count: selected.length })}
+            {pending
+              ? t("working")
+              : aiProgress
+                ? t("aiProgress", aiProgress)
+                : t("selected", { count: selected.length })}
           </span>
-          <button
-            type="button"
-            className={smallButton}
-            disabled={!selected.length || pending}
-            onClick={() => {
-              setError(null);
-              setReport(null);
-              setOpen(true);
-            }}
-          >
+          <button type="button" className={smallButton} disabled={!selected.length || busy} onClick={onAi}>
+            {t("aiReview")}
+          </button>
+          <button type="button" className={smallButton} disabled={!selected.length || busy} onClick={() => show("approve")}>
+            {tr("approve")}
+          </button>
+          <button type="button" className={smallButton} disabled={!selected.length || busy} onClick={() => show("return")}>
             {tr("return")}
           </button>
-          <button type="button" className={smallButton} disabled={pending} onClick={onCancel}>
+          <button type="button" className={smallButton} disabled={busy} onClick={onCancel}>
             {t("cancel")}
           </button>
         </div>

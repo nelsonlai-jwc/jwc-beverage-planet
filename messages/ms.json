@@ -1664,6 +1664,13 @@
       "returnNote": "Setiap resipi yang dipilih dipulangkan kepada penghantarnya dengan sebab yang sama, sama seperti Pulangkan di halaman semakannya.",
       "returnConfirm": "Pulangkan {count}",
       "resultReturned": "Dipulangkan: {count}",
+      "approveTitle": "Luluskan {count} resipi",
+      "approveNote": "Setiap versi yang dipilih terus digunakan, sama seperti Luluskan di halaman semakannya. Perbandingan perubahan dan menu yang terjejas hanya dipaparkan di halaman semakan masing-masing.",
+      "approveConfirm": "Luluskan {count}",
+      "resultApproved": "Diluluskan: {count}",
+      "aiReview": "Semakan AI",
+      "aiProgress": "AI menyemak {done}/{total}",
+      "aiFailed": "Semakan AI gagal. Cuba lagi.",
       "errors": {
         "DUPLICATE_NAME": "outlet sudah ada minuman dengan nama dan suhu ini. Gunakan Salin pada kadnya.",
         "PREP_NOT_APPROVED": "ia menggunakan Bahan Prep yang belum diluluskan. Gunakan Salin pada kadnya untuk memilih Prep.",

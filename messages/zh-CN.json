@@ -1664,6 +1664,13 @@
       "returnNote": "每个选中的配方都会用同一个原因退回给提交人，和审批页的退回一样。",
       "returnConfirm": "退回 {count} 个",
       "resultReturned": "已退回：{count}",
+      "approveTitle": "批准 {count} 个配方",
+      "approveNote": "每个选中的版本都会立即生效，和审批页的批准一样。改动对比和受影响的菜单只在各自的审批页显示。",
+      "approveConfirm": "批准 {count} 个",
+      "resultApproved": "已批准：{count}",
+      "aiReview": "AI 审核",
+      "aiProgress": "AI 审核中 {done}/{total}",
+      "aiFailed": "AI 审核失败，请再试一次。",
       "errors": {
         "DUPLICATE_NAME": "目标分店已有同名同温度的饮品，请用卡片上的复制。",
         "PREP_NOT_APPROVED": "使用了未批准的预制原料，请用卡片上的复制来选择预制原料。",
