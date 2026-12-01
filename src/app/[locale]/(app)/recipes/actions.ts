@@ -340,3 +340,31 @@ export async function bulkDeleteRecipes(
   refresh();
   return results;
 }
+
+/**
+ * Pending approval list: returns every chosen version with one shared reason, each through
+ * the same call as the review page's Return (same permission check, record and email).
+ */
+export async function bulkReturnRecipeVersions(
+  items: { recipeId: string; versionId: string }[],
+  reason: string,
+): Promise<BulkResult[]> {
+  if (!items.length || items.length > MAX_BULK) return [];
+  if (!reason.trim()) return items.map((i) => ({ id: i.recipeId, ok: false, error: "REASON_REQUIRED" }));
+  const supabase = await createClient();
+  const results: BulkResult[] = [];
+  for (const item of items) {
+    const { error } = await supabase.rpc("return_recipe_version", {
+      p_version_id: item.versionId,
+      p_reason: reason.trim(),
+    });
+    if (error) {
+      results.push(bulkFail(item.recipeId, error));
+      continue;
+    }
+    await notifyReviewResult(supabase, { kind: "recipe", id: item.versionId, approved: false, reason });
+    results.push({ id: item.recipeId, ok: true });
+  }
+  refresh();
+  return results;
+}
