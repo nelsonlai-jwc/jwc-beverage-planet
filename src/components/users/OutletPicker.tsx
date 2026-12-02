@@ -1,19 +1,17 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { Outlet, UserRole } from "@/lib/auth/currentUser";
+import type { Outlet } from "@/lib/auth/currentUser";
 
-// Barista: exactly one outlet; Manager and Admin: one or more (only the Super Admin is
-// global, and that account is never edited here).
+// Every role picks one or more outlets (only the Super Admin is global, and that
+// account is never edited here).
 export function OutletPicker({
   idPrefix,
-  role,
   outlets,
   value,
   onChange,
 }: {
   idPrefix: string;
-  role: UserRole;
   outlets: Outlet[];
   value: string[];
   onChange: (next: string[]) => void;
@@ -23,7 +21,7 @@ export function OutletPicker({
   return (
     <fieldset className="flex flex-col gap-1.5">
       <legend className="mb-1.5 text-sm font-semibold">
-        {role === "BARISTA" ? t("outletOne") : t("outletMany")}
+        {t("outletMany")}
       </legend>
       <div className="grid gap-1 sm:grid-cols-2">
         {outlets.map((outlet) => {
@@ -33,17 +31,11 @@ export function OutletPicker({
             <label key={outlet.id} htmlFor={id} className="flex min-h-11 items-center gap-2.5 text-sm">
               <input
                 id={id}
-                type={role === "BARISTA" ? "radio" : "checkbox"}
+                type="checkbox"
                 name={`${idPrefix}-outlets`}
                 checked={checked}
                 onChange={() =>
-                  onChange(
-                    role === "BARISTA"
-                      ? [outlet.id]
-                      : checked
-                        ? value.filter((v) => v !== outlet.id)
-                        : [...value, outlet.id],
-                  )
+                  onChange(checked ? value.filter((v) => v !== outlet.id) : [...value, outlet.id])
                 }
                 className="size-5 accent-black"
               />
