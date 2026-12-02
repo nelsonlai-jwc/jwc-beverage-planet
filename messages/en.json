@@ -326,7 +326,7 @@
   "Menus": {
     "title": "Menu",
     "managerNote": "Create menus from your outlet's approved Official Release recipes. Publishing needs no approval.",
-    "baristaNote": "Published menus of your outlet.",
+    "baristaNote": "Published menus of your outlets.",
     "noPublishedMenus": "No published menu yet.",
     "noAccess": "You don't have access to menu editing.",
     "newMenu": "New menu",
@@ -677,7 +677,6 @@
       "NRIC": "NRIC",
       "PASSPORT": "Passport"
     },
-    "outletOne": "Outlet (choose one)",
     "outletMany": "Outlets (one or more)",
     "inviteHint": "The system emails the invite link to the person. The link is valid for 72 hours and works once.",
     "createLink": "Invite and send email",
