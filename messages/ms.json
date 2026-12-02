@@ -405,6 +405,7 @@
     "dragFor": "Seret untuk menyusun semula {name}",
     "showDetailsFor": "Tunjukkan butiran {name}",
     "hideDetailsFor": "Sembunyikan butiran {name}",
+    "leaveUnsaved": "Ada perubahan menu yang belum disimpan. Keluar dan hilangkan perubahan?",
     "pricing": {
       "cost": "Kos RM {cost}",
       "suggested": "Cadangan RM {price} (kos 40%)",

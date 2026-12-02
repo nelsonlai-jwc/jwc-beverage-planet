@@ -8,6 +8,7 @@ import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, us
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { DrinkRow } from "@/components/menus/DrinkRow";
 import { ExportMenuTxt } from "@/components/menus/ExportMenuTxt";
+import { ScrollToMenuItem } from "@/components/menus/ScrollToMenuItem";
 import type { DrinkCost, EstimateState } from "@/components/menus/PriceHint";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import {
@@ -336,6 +337,7 @@ export function MenuEditor({
         <h2 id="menu-items-heading" className="text-base font-semibold">
           {t("items")}
         </h2>
+        <ScrollToMenuItem />
         {rows.length === 0 && <p className="text-sm">{t("noItems")}</p>}
         {groups.map((group) => (
           <div key={group.category?.id ?? "none"} className="flex flex-col gap-3">
@@ -355,6 +357,8 @@ export function MenuEditor({
                     return (
                       <DrinkRow
                         key={row.recipeId}
+                        menuId={menu.id}
+                        unsaved={dirty}
                         recipeId={row.recipeId}
                         name={name}
                         temperature={allRecipeTemps[row.recipeId]}

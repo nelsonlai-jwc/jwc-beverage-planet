@@ -106,7 +106,13 @@ export default async function RecipeDetailPage({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <Link href={menuAnchor ? `/menus#${menuAnchor}` : "/recipes"} className="text-sm underline">
+        <Link
+          href={
+            menuAnchor
+              ? // Baristas came from their menu page; Managers and Admins from the menu editor.
+                `${viewer.role === "BARISTA" ? "/menus" : `/menus/${fromMenu}`}#${menuAnchor}`
+              : "/recipes"
+          } className="text-sm underline">
           {menuAnchor ? t("backToMenu") : t("backToList")}
         </Link>
         <h1 className="font-serif text-[26px] font-normal leading-tight md:text-[28px]">

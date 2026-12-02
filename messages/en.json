@@ -420,7 +420,8 @@
     },
     "dragFor": "Drag to reorder {name}",
     "showDetailsFor": "Show details for {name}",
-    "hideDetailsFor": "Hide details for {name}"
+    "hideDetailsFor": "Hide details for {name}",
+    "leaveUnsaved": "You have unsaved changes on this menu. Leave and lose them?"
   },
   "MenuCategories": {
     "title": "Menu categories",
