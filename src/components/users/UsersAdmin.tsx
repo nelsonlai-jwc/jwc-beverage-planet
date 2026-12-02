@@ -133,12 +133,6 @@ function RowMenu({ label, items }: { label: string; items: MenuItem[] }) {
   );
 }
 
-// Outlet list fits the role: Barista at most one.
-function fitOutlets(role: UserRole, ids: string[]): string[] {
-  if (role === "BARISTA") return ids.slice(0, 1);
-  return ids;
-}
-
 export function UsersAdmin({
   currentUserId,
   outlets,
@@ -225,7 +219,7 @@ export function UsersAdmin({
     const ok = await createInvite({
       email: email.trim(),
       role: inviteRole,
-      outletIds: fitOutlets(inviteRole, inviteOutlets),
+      outletIds: inviteOutlets,
     });
     if (ok) {
       setEmail("");
@@ -329,7 +323,7 @@ export function UsersAdmin({
       p_user_id: user.id,
       p_role: editRole,
       p_status: editStatus,
-      p_outlet_ids: fitOutlets(editRole, editOutlets),
+      p_outlet_ids: editOutlets,
       p_expected_revision: user.revision,
       p_full_name: name,
     });
@@ -420,11 +414,7 @@ export function UsersAdmin({
             <select
               id="invite-role"
               value={inviteRole}
-              onChange={(event) => {
-                const role = event.target.value as UserRole;
-                setInviteRole(role);
-                setInviteOutlets(fitOutlets(role, inviteOutlets));
-              }}
+              onChange={(event) => setInviteRole(event.target.value as UserRole)}
               className={inputClass}
             >
               {roles.map((role) => (
@@ -437,7 +427,6 @@ export function UsersAdmin({
         </div>
         <OutletPicker
           idPrefix="invite"
-          role={inviteRole}
           outlets={outlets}
           value={inviteOutlets}
           onChange={setInviteOutlets}
@@ -769,11 +758,7 @@ export function UsersAdmin({
                           <select
                             id={`role-${user.id}`}
                             value={editRole}
-                            onChange={(event) => {
-                              const role = event.target.value as UserRole;
-                              setEditRole(role);
-                              setEditOutlets(fitOutlets(role, editOutlets));
-                            }}
+                            onChange={(event) => setEditRole(event.target.value as UserRole)}
                             className={inputClass}
                           >
                             {roles.map((role) => (
@@ -809,7 +794,6 @@ export function UsersAdmin({
                       </div>
                       <OutletPicker
                         idPrefix={`edit-${user.id}`}
-                        role={editRole}
                         outlets={outlets}
                         value={editOutlets}
                         onChange={setEditOutlets}

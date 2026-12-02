@@ -326,7 +326,7 @@
   "Menus": {
     "title": "菜单",
     "managerNote": "用本店已批准的正式配方建立菜单。发布无需审批。",
-    "baristaNote": "本店已发布的菜单。",
+    "baristaNote": "你所属分店已发布的菜单。",
     "noPublishedMenus": "暂无已发布的菜单。",
     "noAccess": "你没有编辑菜单的权限。",
     "newMenu": "新建菜单",
@@ -677,7 +677,6 @@
       "NRIC": "NRIC",
       "PASSPORT": "护照"
     },
-    "outletOne": "分店（选一间）",
     "outletMany": "分店（一间或多间）",
     "inviteHint": "系统会自动把邀请链接发到对方邮箱。链接 72 小时内有效，只能使用一次。",
     "createLink": "邀请并发送邮件",

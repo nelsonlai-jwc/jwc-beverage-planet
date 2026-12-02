@@ -677,7 +677,6 @@
       "NRIC": "NRIC",
       "PASSPORT": "Pasport"
     },
-    "outletOne": "Cawangan (pilih satu)",
     "outletMany": "Cawangan (satu atau lebih)",
     "inviteHint": "Sistem akan menghantar pautan jemputan melalui e-mel kepada orang tersebut. Pautan sah selama 72 jam dan hanya boleh digunakan sekali.",
     "createLink": "Jemput dan hantar e-mel",

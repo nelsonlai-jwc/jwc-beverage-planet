@@ -51,8 +51,10 @@ export default async function MenusPage({
         <PageHeader title={t("title")} note={t("baristaNote")} />
         <TranslationNote entries={loc.shown()} canEdit={false} />
         <BaristaMenus
+          outlets={user.outlets}
           menus={(menus ?? []).map((menu) => ({
             id: menu.id,
+            outletId: menu.outlet_id,
             name: loc.t(menu.name),
             categories: flattenCategories(categories.filter((c) => c.outletId === menu.outlet_id)),
             items: [...menu.menu_items]
