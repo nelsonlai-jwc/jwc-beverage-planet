@@ -1162,7 +1162,7 @@
     "noApprovedYet": "尚无正式版本。Admin 批准后员工才看得到 SOP。",
     "versionPanel": "当前修改",
     "noOpenVersion": "目前没有修改中的草稿。",
-    "pendingNote": "{date} 已提交，待审批。",
+    "pendingNote": "V{version} 已于 {date} 提交，待审批中，暂时无法编辑。审批或退回后才能修改。",
     "returnReason": "退回原因：",
     "editDraft": "编辑草稿",
     "withdraw": "撤回",

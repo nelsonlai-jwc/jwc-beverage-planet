@@ -1162,7 +1162,7 @@
     "noApprovedYet": "Belum ada versi yang diluluskan. Kakitangan akan melihat SOP selepas Admin meluluskannya.",
     "versionPanel": "Perubahan semasa",
     "noOpenVersion": "Tiada draf sedang disediakan.",
-    "pendingNote": "Dihantar {date}. Menunggu kelulusan.",
+    "pendingNote": "V{version} dihantar {date} dan menunggu kelulusan, jadi tidak boleh disunting sekarang. Boleh diubah selepas diluluskan atau dipulangkan.",
     "returnReason": "Dipulangkan:",
     "editDraft": "Sunting draf",
     "withdraw": "Tarik balik",
