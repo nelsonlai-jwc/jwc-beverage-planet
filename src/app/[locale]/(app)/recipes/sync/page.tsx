@@ -177,7 +177,7 @@ export default async function SyncRecipesPage({
                                 {s.version.ingredients[indexOfLetter(part.letter)]?.name ?? `[${part.letter}]`}
                               </strong>
                             ) : (
-                              <span key={k}>{part.text}</span>
+                              <span key={k}>{"text" in part ? part.text : null}</span>
                             ),
                           )}
                         </li>

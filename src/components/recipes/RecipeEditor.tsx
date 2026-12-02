@@ -9,7 +9,7 @@ import { prepareImage } from "@/lib/media/prepareImage";
 import { extensionFor, prepareStepMedia, STEP_MEDIA_ACCEPT } from "@/lib/media/prepareStepMedia";
 import { createClient } from "@/lib/supabase/client";
 import { getRecipeCost, MEDIA_BUCKET } from "@/lib/recipes/data";
-import { letterFor, relabelSteps } from "@/lib/recipes/letters";
+import { letterFor, relabelSteps, renumberStepReferences } from "@/lib/recipes/letters";
 import {
   TASTES,
   UNITS,
@@ -196,7 +196,9 @@ export function RecipeEditor(props: Props) {
     setIngredientLines(next);
   };
   const updatePackaging = change(setPackaging);
-  const updateSteps = change(setSteps);
+  const setStepLines = change(setSteps);
+  // Moving or removing steps changes their numbers; [1] step references follow along.
+  const updateSteps = (next: StepLine[]) => setStepLines(renumberStepReferences(steps, next));
   const updatePhotos = change(setPhotos);
   const updateTags = change(setTags);
   const ingredientDrag = useDragSort(ingredients, (next) => updateIngredients(next));
@@ -209,7 +211,7 @@ export function RecipeEditor(props: Props) {
     stepCarets.current[key] = { start: field.selectionStart, end: field.selectionEnd };
   };
 
-  // Puts [A] at the last cursor of a step (replacing any selection), or at its end.
+  // Puts [A] (or [1] for a step) at the last cursor of a step (replacing any selection), or at its end.
   function insertReference(key: string, letter: string) {
     const field = document.getElementById(`step-${key}`) as HTMLTextAreaElement | null;
     const step = steps.find((s) => s.key === key);
@@ -983,6 +985,22 @@ export function RecipeEditor(props: Props) {
                           </button>
                         ) : null,
                       )}
+                    </div>
+                  )}
+                  {index > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[13px] text-[#3d3f3a]">{t("insertStep")}</span>
+                      {steps.slice(0, index).map((earlier, i) => (
+                        <button
+                          key={earlier.key}
+                          type="button"
+                          aria-label={t("insertStepNo", { no: i + 1 })}
+                          onClick={() => insertReference(step.key, String(i + 1))}
+                          className="flex size-8 items-center justify-center rounded-full bg-black text-xs font-semibold text-white hover:bg-[#3d3f3a]"
+                        >
+                          {i + 1}
+                        </button>
+                      ))}
                     </div>
                   )}
                 </li>

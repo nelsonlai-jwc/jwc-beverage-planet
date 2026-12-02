@@ -1455,6 +1455,8 @@
     "dragToSort": "Drag to reorder",
     "ingredientLetter": "Ingredient {letter}",
     "insertIngredient": "Insert ingredient:",
+    "insertStep": "Insert step:",
+    "insertStepNo": "Insert step {no}",
     "insertLetter": "Insert [{letter}] {name}",
     "saveAndApply": "Save and apply",
     "photoConvert": "This HEIC photo couldn't be converted. Try exporting it as JPEG.",
