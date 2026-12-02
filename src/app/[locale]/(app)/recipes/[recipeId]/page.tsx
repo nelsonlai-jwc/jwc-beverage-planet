@@ -19,10 +19,15 @@ import { RecipeName } from "@/components/recipes/RecipeName";
 
 export default async function RecipeDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string; recipeId: string }>;
+  searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const { locale, recipeId } = await params;
+  // Opened from a menu: the back link returns to that drink on the menu page.
+  const fromMenu = (await searchParams).fromMenu;
+  const menuAnchor = fromMenu && /^[0-9a-f-]{36}$/i.test(fromMenu) ? `item-${fromMenu}-${recipeId}` : null;
   setRequestLocale(locale);
   const t = await getTranslations("Recipes");
   const supabase = await createClient();
@@ -101,8 +106,8 @@ export default async function RecipeDetailPage({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <Link href="/recipes" className="text-sm underline">
-          {t("backToList")}
+        <Link href={menuAnchor ? `/menus#${menuAnchor}` : "/recipes"} className="text-sm underline">
+          {menuAnchor ? t("backToMenu") : t("backToList")}
         </Link>
         <h1 className="font-serif text-[26px] font-normal leading-tight md:text-[28px]">
           <RecipeName name={name} temperature={recipe.is_prep ? null : (approved?.temperature ?? open?.temperature)} />

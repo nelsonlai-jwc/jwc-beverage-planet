@@ -1154,6 +1154,7 @@
     "view": "查看",
     "copy": "复制",
     "backToList": "← 全部配方",
+    "backToMenu": "← 返回菜单",
     "backToRecipe": "← 返回配方",
     "copiedFrom": "复制自 {outlet}（{date}）",
     "noApprovedYet": "尚无正式版本。Admin 批准后员工才看得到 SOP。",

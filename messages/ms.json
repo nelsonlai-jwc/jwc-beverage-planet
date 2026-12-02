@@ -1154,6 +1154,7 @@
     "view": "Lihat",
     "copy": "Salin",
     "backToList": "← Semua resipi",
+    "backToMenu": "← Kembali ke menu",
     "backToRecipe": "← Kembali ke resipi",
     "copiedFrom": "Disalin daripada {outlet} pada {date}",
     "noApprovedYet": "Belum ada versi yang diluluskan. Kakitangan akan melihat SOP selepas Admin meluluskannya.",
