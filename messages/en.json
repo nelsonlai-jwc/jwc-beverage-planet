@@ -357,6 +357,7 @@
       "FROZEN": "Frozen"
     },
     "backToMenus": "← All menus",
+    "exportTxt": "Export TXT",
     "lastPublished": "Last published {date}",
     "pendingNote": "Staff still see the live menu. Your changes go live only when you press Publish Changes.",
     "items": "Drinks",

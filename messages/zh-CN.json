@@ -357,6 +357,7 @@
       "FROZEN": "冰沙"
     },
     "backToMenus": "← 全部菜单",
+    "exportTxt": "导出 TXT",
     "lastPublished": "最近发布：{date}",
     "pendingNote": "员工仍看到线上菜单。按「发布修改」后修改才会生效。",
     "items": "饮料",

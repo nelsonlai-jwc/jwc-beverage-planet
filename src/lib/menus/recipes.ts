@@ -10,6 +10,7 @@ export type MenuRecipe = {
   purpose: Version["purpose"];
   style: Version["style"];
   temperature: Version["temperature"];
+  introduction: string | null;
 };
 
 // Current approved version details for the given recipes, keyed by recipe id.
@@ -34,7 +35,7 @@ export async function loadRecipes(
   const { data: versions } = versionIds.length
     ? await supabase
         .from("recipe_versions")
-        .select("id, recipe_id, product_name, purpose, style, temperature")
+        .select("id, recipe_id, product_name, purpose, style, temperature, introduction")
         .in("id", versionIds)
     : { data: [] };
 
@@ -46,6 +47,7 @@ export async function loadRecipes(
       purpose: v.purpose,
       style: v.style,
       temperature: v.temperature,
+      introduction: v.introduction,
     });
   }
   return result;
