@@ -7,6 +7,7 @@ import { MenuStatus } from "@/components/menus/MenuStatus";
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { DrinkRow } from "@/components/menus/DrinkRow";
+import { ExportMenuTxt } from "@/components/menus/ExportMenuTxt";
 import type { DrinkCost, EstimateState } from "@/components/menus/PriceHint";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import {
@@ -47,6 +48,7 @@ export function MenuEditor({
   recipes,
   allRecipeNames,
   allRecipeTemps,
+  allRecipeIntros,
   categories,
   costs,
 }: {
@@ -65,6 +67,8 @@ export function MenuEditor({
   allRecipeNames: Record<string, string>;
   // Drink temperatures, shown after the names.
   allRecipeTemps: Record<string, BeverageTemp | null>;
+  // Drink introductions, for the TXT export.
+  allRecipeIntros: Record<string, string | null>;
   // The outlet's categories in tree order.
   categories: FlatCategory[];
   // Current cost of each drink, keyed by recipe id; missing when not available.
@@ -297,6 +301,17 @@ export function MenuEditor({
           <h1 className="font-serif text-[26px] font-normal leading-tight md:text-[28px]">{menu.name}</h1>
           <MenuStatus status={menu.status} />
           {hasPending && !archived && <StatusBadge tone="purple">{t("pendingChanges")}</StatusBadge>}
+          {liveItems.length > 0 && (
+            <ExportMenuTxt
+              menuName={menu.name}
+              outletName={menu.outletName}
+              items={liveItems}
+              categories={categories}
+              names={allRecipeNames}
+              temps={allRecipeTemps}
+              intros={allRecipeIntros}
+            />
+          )}
         </div>
         <p className={mutedText}>
           {menu.outletName}
