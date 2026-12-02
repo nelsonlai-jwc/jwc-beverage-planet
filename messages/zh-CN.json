@@ -419,7 +419,8 @@
     },
     "dragFor": "拖动以调整 {name} 的顺序",
     "showDetailsFor": "展开 {name} 的详情",
-    "hideDetailsFor": "收起 {name} 的详情"
+    "hideDetailsFor": "收起 {name} 的详情",
+    "leaveUnsaved": "有未保存的修改，离开会丢失，确定要离开吗？"
   },
   "MenuCategories": {
     "title": "菜单分类",
