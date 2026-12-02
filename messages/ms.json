@@ -1455,6 +1455,8 @@
     "dragToSort": "Seret untuk susun semula",
     "ingredientLetter": "Bahan {letter}",
     "insertIngredient": "Masukkan bahan:",
+    "insertStep": "Masukkan langkah:",
+    "insertStepNo": "Masukkan langkah {no}",
     "insertLetter": "Masukkan [{letter}] {name}",
     "saveAndApply": "Simpan dan guna",
     "photoConvert": "Foto HEIC ini tidak dapat ditukar. Cuba eksport sebagai JPEG.",

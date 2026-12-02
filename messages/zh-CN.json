@@ -1455,6 +1455,8 @@
     "dragToSort": "拖动排序",
     "ingredientLetter": "原料 {letter}",
     "insertIngredient": "插入原料：",
+    "insertStep": "插入步骤：",
+    "insertStepNo": "插入步骤 {no}",
     "insertLetter": "插入 [{letter}] {name}",
     "saveAndApply": "保存并生效",
     "photoConvert": "这张 HEIC 照片无法转换，请先导出为 JPEG 再上传。",

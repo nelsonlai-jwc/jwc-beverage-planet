@@ -21,6 +21,14 @@ export type SopData = {
   photos: Photo[];
 };
 
+function StepNo({ no }: { no: number }) {
+  return (
+    <span className="inline-flex size-5 items-center justify-center rounded-full bg-black text-xs font-semibold leading-none text-white">
+      {no}
+    </span>
+  );
+}
+
 function Letter({ letter }: { letter: string }) {
   return (
     <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-md border-[1.5px] border-black px-1 text-xs font-semibold leading-none">
@@ -34,6 +42,11 @@ function Letter({ letter }: { letter: string }) {
 export function SopView({ data, draft }: { data: SopData; draft?: boolean }) {
   const t = useTranslations("Recipes");
   const cover = data.photos.find((p) => p.url);
+  // Empty steps are not shown, so a step's shown number can differ from its saved one.
+  const stepNumbers = new Map<number, number>();
+  data.steps.forEach((s, index) => {
+    if (s.instruction.trim()) stepNumbers.set(index + 1, stepNumbers.size + 1);
+  });
 
   return (
     <article className="flex flex-col gap-5 rounded-[20px] bg-white p-5 sm:p-6">
@@ -113,8 +126,14 @@ export function SopView({ data, draft }: { data: SopData; draft?: boolean }) {
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col gap-2">
                   <span className="whitespace-pre-wrap pt-0.5">
-                    {splitReferences(s.instruction, data.ingredients.length).map((part, i) =>
-                      "letter" in part ? <Letter key={i} letter={part.letter} /> : <span key={i}>{part.text}</span>,
+                    {splitReferences(s.instruction, data.ingredients.length, stepNumbers).map((part, i) =>
+                      "letter" in part ? (
+                        <Letter key={i} letter={part.letter} />
+                      ) : "step" in part ? (
+                        <StepNo key={i} no={part.step} />
+                      ) : (
+                        <span key={i}>{part.text}</span>
+                      ),
                     )}
                   </span>
                   {s.media && <StepMediaView media={s.media} stepNo={index + 1} />}
