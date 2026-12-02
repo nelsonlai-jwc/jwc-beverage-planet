@@ -1162,7 +1162,7 @@
     "noApprovedYet": "No approved version yet. Staff will see the SOP after Admin approves it.",
     "versionPanel": "Current change",
     "noOpenVersion": "No draft in progress.",
-    "pendingNote": "Submitted {date}. Pending approval.",
+    "pendingNote": "V{version} was submitted {date} and is pending approval, so it can't be edited now. It can be changed after it is approved or returned.",
     "returnReason": "Returned:",
     "editDraft": "Edit draft",
     "withdraw": "Withdraw",

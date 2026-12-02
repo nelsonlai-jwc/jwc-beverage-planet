@@ -170,7 +170,7 @@ export default async function RecipeDetailPage({
                     <span className="font-semibold">V{open.version_no}</span>
                     <StatusBadge status={open.status} />
                   </p>
-                  {open.status === "PENDING" && <p>{t("pendingNote", { date: formatDateTime(open.submitted_at, locale) })}</p>}
+                  {open.status === "PENDING" && <p>{t("pendingNote", { version: open.version_no, date: formatDateTime(open.submitted_at, locale) })}</p>}
                   {returnReason && (
                     <p className="rounded-[10px] bg-brand-red/20 px-3 py-2">
                       <span className="font-semibold">{t("returnReason")}</span> {returnReason}
