@@ -1,4 +1,4 @@
-import { BarChart3, BookOpenText, ClipboardList, Coffee, CupSoda, MessageSquareText, Package, Settings, Users } from "lucide-react";
+import { BarChart3, BookOpenText, ClipboardList, Coffee, CupSoda, GraduationCap, MessageSquareText, Package, Settings, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { UserRole } from "@/lib/auth/currentUser";
 
@@ -27,6 +27,7 @@ export type NavKey =
   | "menus"
   | "calibration"
   | "surveys"
+  | "exams"
   | "reports"
   | "feedback"
   | "settings";
@@ -116,6 +117,7 @@ export const navItems: readonly NavItem[] = [
     roles: ["ADMIN", "MANAGER", "BARISTA"],
   },
   { href: "/surveys", key: "surveys", icon: ClipboardList, roles: ["ADMIN", "MANAGER", "BARISTA"] },
+  { href: "/exams", key: "exams", icon: GraduationCap, roles: ["ADMIN", "MANAGER", "BARISTA"] },
   {
     href: "/reports",
     key: "reports",
