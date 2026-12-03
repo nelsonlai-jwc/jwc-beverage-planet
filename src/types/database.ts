@@ -14,6 +14,136 @@ export type Database = {
   }
   public: {
     Tables: {
+      exams: {
+        Row: {
+          closed_at: string | null
+          closes_at: string | null
+          created_at: string
+          created_by: string
+          id: string
+          max_attempts: number
+          menu_id: string
+          multi_percent: number
+          open_days: number
+          outlet_id: string
+          pass_percent: number
+          published_at: string | null
+          question_count: number
+          question_types: string[]
+          recipe_ids: string[]
+          revision: number
+          status: string
+          time_limit_minutes: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          closed_at?: string | null
+          created_by?: string
+          id?: string
+          max_attempts?: number
+          menu_id: string
+          multi_percent?: number
+          open_days: number
+          outlet_id: string
+          pass_percent?: number
+          question_count: number
+          question_types: string[]
+          recipe_ids: string[]
+          time_limit_minutes: number
+          title: string
+        }
+        Update: {
+          closed_at?: string | null
+          max_attempts?: number
+          open_days?: number
+          pass_percent?: number
+          question_count?: number
+          question_types?: string[]
+          time_limit_minutes?: number
+          title?: string
+        }
+        Relationships: []
+      }
+      exam_invitees: {
+        Row: { exam_id: string; extra_attempts: number; user_id: string }
+        Insert: { exam_id: string; extra_attempts?: number; user_id: string }
+        Update: { extra_attempts?: number }
+        Relationships: []
+      }
+      exam_questions: {
+        Row: {
+          correct: string[]
+          created_at: string
+          edit_prompt: string | null
+          exam_id: string
+          id: string
+          image_path: string | null
+          kind: string
+          needs_photo_edit: boolean
+          options: Json
+          points: number
+          position: number
+          qtype: string
+          recipe_id: string | null
+          revision: number
+          source: string | null
+          source_photo_id: string | null
+          stem: Json
+          updated_at: string
+        }
+        Insert: {
+          correct: string[]
+          edit_prompt?: string | null
+          exam_id: string
+          id?: string
+          image_path?: string | null
+          kind: string
+          needs_photo_edit?: boolean
+          options: Json
+          points?: number
+          position: number
+          qtype: string
+          recipe_id?: string | null
+          source?: string | null
+          source_photo_id?: string | null
+          stem: Json
+        }
+        Update: {
+          correct?: string[]
+          edit_prompt?: string | null
+          image_path?: string | null
+          kind?: string
+          needs_photo_edit?: boolean
+          options?: Json
+          points?: number
+          position?: number
+          qtype?: string
+          recipe_id?: string | null
+          source?: string | null
+          source_photo_id?: string | null
+          stem?: Json
+        }
+        Relationships: []
+      }
+      exam_attempts: {
+        Row: {
+          attempt_no: number
+          auto_submitted: boolean
+          deadline_at: string
+          exam_id: string
+          id: string
+          max_score: number | null
+          score: number | null
+          started_at: string
+          submitted_at: string | null
+          tab_switches: number
+          user_id: string
+        }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
       app_settings: {
         Row: {
           currency: string
@@ -3536,6 +3666,18 @@ export type Database = {
       }
       delete_invitations: { Args: { p_email: string }; Returns: number }
       delete_survey: { Args: { p_survey_id: string }; Returns: undefined }
+      publish_exam: { Args: { p_exam_id: string }; Returns: undefined }
+      delete_exam: { Args: { p_exam_id: string }; Returns: undefined }
+      grant_exam_retake: { Args: { p_exam_id: string; p_user_id: string }; Returns: undefined }
+      start_exam: { Args: { p_exam_id: string }; Returns: string }
+      get_exam_attempt: { Args: { p_attempt_id: string }; Returns: Json }
+      save_exam_answer: { Args: { p_attempt_id: string; p_question_id: string; p_selected: string[] }; Returns: undefined }
+      note_exam_tab_switch: { Args: { p_attempt_id: string }; Returns: undefined }
+      submit_exam_attempt: { Args: { p_attempt_id: string }; Returns: Json }
+      my_exams: { Args: never; Returns: Json }
+      my_exam_result: { Args: { p_exam_id: string }; Returns: Json }
+      exam_results: { Args: { p_exam_id: string }; Returns: Json }
+      exam_attempt_detail: { Args: { p_attempt_id: string }; Returns: Json }
       delete_material_draft: { Args: { p_material_id: string }; Returns: undefined }
       delete_packaging_draft: { Args: { p_item_id: string }; Returns: undefined }
       import_materials: { Args: { p_approve?: boolean; p_rows: Json }; Returns: number }
