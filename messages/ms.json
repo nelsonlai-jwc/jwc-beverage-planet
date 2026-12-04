@@ -1924,6 +1924,7 @@
     "submit": "Hantar",
     "sending": "Menghantar…",
     "thanks": "Terima kasih! Skor anda telah dihantar.",
+    "allDone": "Terima kasih! Anda telah menilai kesemua {count} minuman.",
     "rateAlso": "Nilai juga {drink}",
     "errors": {
       "INVALID": "Sila semak jawapan anda.",

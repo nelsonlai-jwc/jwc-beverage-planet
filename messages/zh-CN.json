@@ -1924,6 +1924,7 @@
     "submit": "提交",
     "sending": "正在提交…",
     "thanks": "谢谢！评分已提交。",
+    "allDone": "谢谢！{count} 杯你都评完了。",
     "rateAlso": "也为{drink}评分",
     "errors": {
       "INVALID": "请检查你的答案。",

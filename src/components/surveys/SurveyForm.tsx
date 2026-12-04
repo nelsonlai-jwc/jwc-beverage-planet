@@ -49,19 +49,41 @@ const chip = (on: boolean) =>
 
 const START = 3;
 
-/** Unsent answer kept per survey in sessionStorage, so switching language (a new URL) does not wipe it. */
-type Draft = {
-  drink: SurveyDrink;
+/**
+ * Unsent answers kept per survey in sessionStorage, one per drink, so switching drink tab or
+ * language (a new URL) does not wipe them.
+ */
+type DrinkDraft = {
   scores: Partial<Record<Criterion, number>>;
   tags: string[];
   milkAmount: MilkAmount | null;
   comment: string;
 };
+type Draft = {
+  drink: SurveyDrink;
+  drinks: Partial<Record<SurveyDrink, DrinkDraft>>;
+};
 const draftKey = (token: string) => `survey-draft:${token}`;
 function readDraft(token: string): Draft | null {
   try {
     const raw = sessionStorage.getItem(draftKey(token));
-    return raw ? (JSON.parse(raw) as Draft) : null;
+    if (!raw) return null;
+    const d = JSON.parse(raw) as Draft & Partial<DrinkDraft>;
+    // Older drafts held one drink's answer at the top level.
+    if (!d.drinks && d.scores) {
+      return {
+        drink: d.drink,
+        drinks: {
+          [d.drink]: {
+            scores: d.scores,
+            tags: d.tags ?? [],
+            milkAmount: d.milkAmount ?? null,
+            comment: d.comment ?? "",
+          },
+        },
+      };
+    }
+    return d.drinks ? { drink: d.drink, drinks: d.drinks } : null;
   } catch {
     return null;
   }
@@ -185,16 +207,34 @@ export function SurveyForm({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  // Put back the unsent answer after the page reloads in another language.
+  // Unsent answers of the other drinks, put back when their tab is opened again.
+  const [saved, setSaved] = useState<Partial<Record<SurveyDrink, DrinkDraft>>>({});
+
+  function load(next: SurveyDrink, from: Partial<Record<SurveyDrink, DrinkDraft>>) {
+    const d = from[next];
+    setDrink(next);
+    setScores({ ...startScores(next), ...(d?.scores ?? {}) });
+    setTags(Array.isArray(d?.tags) ? d.tags : []);
+    setMilkAmount(d?.milkAmount ?? null);
+    setComment(typeof d?.comment === "string" ? d.comment : "");
+  }
+
+  // Put back the unsent answers after the page reloads in another language.
   const [restored, setRestored] = useState(false);
   useEffect(() => {
     const d = readDraft(token);
-    if (d && drinks.includes(d.drink) && !survey.answered.includes(d.drink)) {
-      setDrink(d.drink);
-      setScores({ ...startScores(d.drink), ...d.scores });
-      setTags(Array.isArray(d.tags) ? d.tags : []);
-      setMilkAmount(d.milkAmount ?? null);
-      setComment(typeof d.comment === "string" ? d.comment : "");
+    if (d) {
+      const kept = Object.fromEntries(
+        Object.entries(d.drinks).filter(
+          ([k]) =>
+            drinks.includes(k as SurveyDrink) &&
+            !survey.answered.includes(k as SurveyDrink),
+        ),
+      ) as Partial<Record<SurveyDrink, DrinkDraft>>;
+      setSaved(kept);
+      if (drinks.includes(d.drink) && !survey.answered.includes(d.drink)) {
+        load(d.drink, kept);
+      }
     }
     setRestored(true);
     // Only once, when the form first loads.
@@ -202,20 +242,24 @@ export function SurveyForm({
   }, []);
   useEffect(() => {
     if (!restored) return;
+    const all = { ...saved };
+    if (!done.includes(drink)) all[drink] = { scores, tags, milkAmount, comment };
+    for (const d of done) delete all[d];
     writeDraft(
       token,
-      done.includes(drink) ? null : { drink, scores, tags, milkAmount, comment },
+      Object.keys(all).length ? { drink, drinks: all } : null,
     );
-  }, [restored, token, done, drink, scores, tags, milkAmount, comment]);
+  }, [restored, token, done, drink, saved, scores, tags, milkAmount, comment]);
 
   const left = drinks.filter((d) => !done.includes(d));
 
+  /** Open another drink's tab, keeping this drink's unsent answer. */
   function reset(next: SurveyDrink) {
-    setDrink(next);
-    setScores(startScores(next));
-    setTags([]);
-    setMilkAmount(null);
-    setComment("");
+    const all = done.includes(drink)
+      ? saved
+      : { ...saved, [drink]: { scores, tags, milkAmount, comment } };
+    setSaved(all);
+    load(next, all);
     setError(null);
   }
 
@@ -263,7 +307,11 @@ export function SurveyForm({
       <>
         {header}
         <div className="flex flex-col gap-4 rounded-[20px] bg-white p-5">
-          <p className="text-lg font-semibold">{t("thanks")}</p>
+          <p className="text-lg font-semibold">
+            {drinks.length > 1 && left.length === 0
+              ? t("allDone", { count: drinks.length })
+              : t("thanks")}
+          </p>
           {error && (
             <p className="text-sm font-semibold text-[#c4161c]">{error}</p>
           )}
