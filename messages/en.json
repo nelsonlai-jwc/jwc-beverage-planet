@@ -1924,6 +1924,7 @@
     "submit": "Send",
     "sending": "Sending…",
     "thanks": "Thank you! Your scores were sent.",
+    "allDone": "Thank you! You have rated all {count} drinks.",
     "rateAlso": "Also rate the {drink}",
     "errors": {
       "INVALID": "Please check your answers.",
