@@ -2535,6 +2535,10 @@
     "addPeople": "增加员工",
     "addPeopleHint": "他们现在就能作答，次数和截止时间跟其他人一样。",
     "addPeopleSave": "增加",
-    "allInvited": "这个分店的员工都已经在名单上。"
+    "allInvited": "这个分店的员工都已经在名单上。",
+    "deleteYes": "确定删除",
+    "deleteExamNamed": "删除考试 {name}",
+    "deleteNotAllowed": "只有出题人或 Admin 可以删除这场考试。",
+    "deleteAnyConfirm": "删除考试「{name}」？题目、照片和 {count} 位员工的作答记录也会一起删除，无法恢复。"
   }
 }

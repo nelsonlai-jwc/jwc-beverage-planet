@@ -50,6 +50,12 @@ export default async function ExamsPage({ params }: { params: Promise<{ locale: 
     createdBy: (creators ?? []).find((c) => c.id === e.created_by)?.full_name ?? "—",
     invited: (invitees ?? []).filter((i) => i.exam_id === e.id).length,
     done: new Set((attempts ?? []).filter((a) => a.exam_id === e.id && a.submitted_at).map((a) => a.user_id)).size,
+    sat: new Set((attempts ?? []).filter((a) => a.exam_id === e.id).map((a) => a.user_id)).size,
+    // Same rule as private.can_delete_exam.
+    canDelete:
+      user.role === "ADMIN" ||
+      e.created_by === user.id ||
+      (user.outlets.some((o) => o.id === e.outlet_id) && (user.outletAdmin || e.status === "DRAFT")),
   }));
 
   return (

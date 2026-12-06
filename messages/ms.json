@@ -2535,6 +2535,10 @@
     "addPeople": "Tambah staf",
     "addPeopleHint": "Mereka boleh menjawab sekarang, dengan bilangan cubaan dan masa tutup yang sama.",
     "addPeopleSave": "Tambah",
-    "allInvited": "Semua staf cawangan ini sudah ada dalam senarai."
+    "allInvited": "Semua staf cawangan ini sudah ada dalam senarai.",
+    "deleteYes": "Ya, padam",
+    "deleteExamNamed": "Padam peperiksaan {name}",
+    "deleteNotAllowed": "Hanya pencipta atau Admin boleh memadam peperiksaan ini.",
+    "deleteAnyConfirm": "Padam peperiksaan “{name}”? Soalan, foto dan jawapan {count} kakitangan juga akan dipadam. Tindakan ini tidak boleh dibatalkan."
   }
 }
