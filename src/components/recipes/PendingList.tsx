@@ -137,7 +137,13 @@ export function PendingList({ cards }: { cards: PendingCard[] }) {
         <>
           {/* Room for the bar, so it never covers the last card. */}
           <div aria-hidden className="h-16" />
-          <BulkBar selected={selected} onCancel={stopSelecting} onAi={() => runAi(selected)} aiProgress={aiProgress} />
+          <BulkBar
+            selected={selected}
+            ai={ai}
+            onCancel={stopSelecting}
+            onAi={() => runAi(selected)}
+            aiProgress={aiProgress}
+          />
         </>
       )}
     </div>
@@ -164,11 +170,13 @@ function AiResult({ state }: { state?: AiState }) {
 
 function BulkBar({
   selected,
+  ai,
   onCancel,
   onAi,
   aiProgress,
 }: {
   selected: PendingCard[];
+  ai: Record<string, AiState>;
   onCancel: () => void;
   onAi: () => void;
   aiProgress: { done: number; total: number } | null;
@@ -179,18 +187,39 @@ function BulkBar({
   // One key per bar, so a double tap cannot approve twice.
   const idempotencyKey = useMemo(() => crypto.randomUUID(), []);
   const [open, setOpen] = useState<"return" | "approve" | null>(null);
-  const [reason, setReason] = useState("");
+  // One reason per recipe. Ones the Admin has not typed in yet are (re)filled from the AI.
+  const [reasons, setReasons] = useState<Record<string, string>>({});
+  const [touched, setTouched] = useState<Set<string>>(new Set());
+  const [missing, setMissing] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<{ kind: "return" | "approve"; done: number; skipped: Skip[] } | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const reasonLines = reason.split("\n").map((line) => line.trim());
-  function togglePreset(text: string) {
+  // Same fill as the review page: the matching preset tags, then the AI's own reason.
+  function aiReason(id: string) {
+    const state = ai[id];
+    if (state?.status !== "done" || state.review.verdict === "APPROVE") return "";
+    const { issues, returnReason } = state.review;
+    const tags = [...new Set(issues.map((issue) => tr(`returnPresets.${issue.preset}`)))];
+    return [...tags, returnReason.trim()].filter(Boolean).join("\n");
+  }
+  function setReason(id: string, value: string) {
+    setReasons((prev) => ({ ...prev, [id]: value }));
+    setTouched((prev) => new Set(prev).add(id));
+    if (value.trim()) setMissing((prev) => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+  }
+  // Tapping a preset adds its sentence as a line in that recipe's reason; tapping again removes it.
+  function togglePreset(id: string, text: string) {
+    const reason = reasons[id] ?? "";
     const lines = reason.split("\n");
     if (lines.some((line) => line.trim() === text)) {
-      setReason(lines.filter((line) => line.trim() !== text).join("\n"));
+      setReason(id, lines.filter((line) => line.trim() !== text).join("\n"));
     } else {
-      setReason(reason.trim() ? `${reason.replace(/\n+$/, "")}\n${text}` : text);
+      setReason(id, reason.trim() ? `${reason.replace(/\n+$/, "")}\n${text}` : text);
     }
   }
 
@@ -218,7 +247,11 @@ function BulkBar({
       }));
       const done = results.filter((r) => r.ok).length;
       setOpen(null);
-      if (kind === "return") setReason("");
+      if (kind === "return") {
+        setReasons({});
+        setTouched(new Set());
+        setMissing(new Set());
+      }
       setReport({ kind, done, skipped });
       if (done > 0) toast("saved");
       router.refresh();
@@ -226,14 +259,15 @@ function BulkBar({
   }
 
   function sendBack() {
-    if (!reason.trim()) {
-      setError(tr("returnReasonRequired"));
+    const empty = selected.filter((c) => !(reasons[c.id] ?? "").trim());
+    if (empty.length) {
+      setMissing(new Set(empty.map((c) => c.id)));
+      setError(t("returnReasonsRequired", { count: empty.length }));
       return;
     }
     run("return", () =>
       bulkReturnRecipeVersions(
-        selected.map((c) => ({ recipeId: c.id, versionId: c.versionId })),
-        reason,
+        selected.map((c) => ({ recipeId: c.id, versionId: c.versionId, reason: reasons[c.id] ?? "" })),
       ),
     );
   }
@@ -251,6 +285,14 @@ function BulkBar({
   const show = (panel: "return" | "approve") => {
     setError(null);
     setReport(null);
+    if (panel === "return") {
+      setMissing(new Set());
+      setReasons((prev) => {
+        const next = { ...prev };
+        for (const c of selected) if (!touched.has(c.id)) next[c.id] = aiReason(c.id);
+        return next;
+      });
+    }
     setOpen(panel);
   };
 
@@ -298,30 +340,52 @@ function BulkBar({
           <div className="flex flex-col gap-3 rounded-[12px] bg-white p-3">
             <p className="text-sm font-semibold">{t("returnTitle", { count: selected.length })}</p>
             <p className="text-[13px] text-[#3d3f3a]">{t("returnNote")}</p>
-            <div className="flex flex-wrap gap-2">
-              {RETURN_PRESETS.map((key) => {
-                const text = tr(`returnPresets.${key}`);
-                const on = reasonLines.includes(text);
+            <ul className="flex flex-col gap-3">
+              {selected.map((c) => {
+                const reason = reasons[c.id] ?? "";
+                const lines = reason.split("\n").map((line) => line.trim());
+                const isMissing = missing.has(c.id);
                 return (
-                  <button
-                    key={key}
-                    type="button"
-                    aria-pressed={on}
-                    disabled={pending}
-                    onClick={() => togglePreset(text)}
-                    className={`rounded-full border-[1.5px] border-black px-3 py-1.5 text-left text-sm disabled:opacity-50 ${
-                      on ? "bg-black text-white" : "bg-white"
-                    }`}
-                  >
-                    {text}
-                  </button>
+                  <li key={c.id} className="flex flex-col gap-2 border-t border-black/15 pt-3 first:border-t-0 first:pt-0">
+                    <p className="text-sm">
+                      <span className="font-semibold">
+                        <RecipeName name={c.name} temperature={c.temperature} />
+                      </span>
+                      <span className="text-[#3d3f3a]"> · {c.meta}</span>
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {RETURN_PRESETS.map((key) => {
+                        const text = tr(`returnPresets.${key}`);
+                        const on = lines.includes(text);
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            aria-pressed={on}
+                            disabled={pending}
+                            onClick={() => togglePreset(c.id, text)}
+                            className={`rounded-full border-[1.5px] border-black px-2.5 py-1 text-left text-[13px] disabled:opacity-50 ${
+                              on ? "bg-black text-white" : "bg-white"
+                            }`}
+                          >
+                            {text}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <label className="flex flex-col gap-1.5">
+                      <span className="text-sm font-semibold">{tr("returnReason")} *</span>
+                      <textarea
+                        value={reason}
+                        aria-invalid={isMissing}
+                        onChange={(e) => setReason(c.id, e.target.value)}
+                        className={`${textareaClass} ${isMissing ? "border-brand-red ring-2 ring-brand-red" : ""}`}
+                      />
+                    </label>
+                  </li>
                 );
               })}
-            </div>
-            <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-semibold">{tr("returnReason")} *</span>
-              <textarea value={reason} onChange={(e) => setReason(e.target.value)} className={textareaClass} />
-            </label>
+            </ul>
             <div className="flex flex-wrap gap-2">
               <button type="button" className={primaryButton} disabled={busy || !selected.length} onClick={sendBack}>
                 {t("returnConfirm", { count: selected.length })}
