@@ -68,6 +68,7 @@ export default async function ExamPage({
         results && (
           <ExamResults
             examId={id}
+            outletId={exam.outlet_id}
             open={open}
             closesAt={exam.closes_at}
             started={(started ?? 0) > 0}

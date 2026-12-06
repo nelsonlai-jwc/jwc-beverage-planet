@@ -2530,6 +2530,10 @@
     "questionStats": "每题答对率",
     "questionStatsHint": "按每人最高分那次计算。答对率低的就是要加强培训的地方。",
     "draftNotPublished": "这个考试还是草稿，尚未发布。",
-    "backToResults": "返回成绩"
+    "backToResults": "返回成绩",
+    "addPeople": "增加员工",
+    "addPeopleHint": "他们现在就能作答，次数和截止时间跟其他人一样。",
+    "addPeopleSave": "增加",
+    "allInvited": "这个分店的员工都已经在名单上。"
   }
 }

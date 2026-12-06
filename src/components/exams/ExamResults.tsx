@@ -2,12 +2,14 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { closeExam, grantRetake } from "@/app/[locale]/(app)/exams/actions";
-import { cardClass, errorText, mutedText, secondaryButton, smallButton } from "@/components/ui/styles";
+import { addExamPeople, closeExam, grantRetake } from "@/app/[locale]/(app)/exams/actions";
+import { cardClass, errorText, mutedText, primaryButton, secondaryButton, smallButton } from "@/components/ui/styles";
 import { toast } from "@/components/ui/toast";
 import { Link, useRouter } from "@/i18n/navigation";
 import { pick, textLang, type Text3 } from "@/lib/exams/types";
+import { createClient } from "@/lib/supabase/client";
 import { ScoreBadge, statusPill, useExamTime } from "./ExamList";
+import { TickList, type Person } from "./NewExamForm";
 
 /** public.exam_results */
 export type Results = {
@@ -32,12 +34,14 @@ const duration = (s: number | null) => (s == null ? "—" : `${Math.floor(s / 60
 
 export function ExamResults({
   examId,
+  outletId,
   open,
   closesAt,
   started,
   results,
 }: {
   examId: string;
+  outletId: string;
   open: boolean;
   closesAt: string | null;
   started: boolean;
@@ -52,6 +56,29 @@ export function ExamResults({
   const people = results.people;
   const done = people.filter((p) => p.score != null);
   const passed = done.filter((p) => p.passed).length;
+  const [others, setOthers] = useState<Person[] | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [ticked, setTicked] = useState<string[]>([]);
+
+  async function startAdding() {
+    setAdding(true);
+    setTicked([]);
+    setOthers(null);
+    const { data } = await createClient().rpc("survey_outlet_people", { p_outlet_id: outletId });
+    const invited = new Set(people.map((p) => p.user_id));
+    setOthers(((data ?? []) as Person[]).filter((p) => !invited.has(p.id)));
+  }
+  async function add() {
+    if (!ticked.length) return setError(t("pickPeople"));
+    setBusy(true);
+    const result = await addExamPeople(examId, ticked);
+    setBusy(false);
+    if (!result.ok) return setError(t("saveFailed"));
+    setError(null);
+    setAdding(false);
+    toast("saved");
+    router.refresh();
+  }
 
   async function close() {
     if (!window.confirm(t("closeConfirm"))) return;
@@ -103,7 +130,36 @@ export function ExamResults({
       {error && <p className={errorText}>{error}</p>}
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold">{t("peopleTitle")}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold">{t("peopleTitle")}</h2>
+          {open && !adding && (
+            <button type="button" className={smallButton} disabled={busy} onClick={startAdding}>
+              {t("addPeople")}
+            </button>
+          )}
+        </div>
+        {open && adding && (
+          <div className={`${cardClass} flex flex-col gap-3`}>
+            <p className={mutedText}>{t("addPeopleHint")}</p>
+            {others === null ? (
+              <p className={mutedText}>…</p>
+            ) : others.length === 0 ? (
+              <p className={mutedText}>{t("allInvited")}</p>
+            ) : (
+              <TickList items={others.map((p) => ({ id: p.id, label: p.full_name }))} ticked={ticked} onChange={setTicked} />
+            )}
+            <div className="flex flex-wrap gap-2">
+              {!!others?.length && (
+                <button type="button" className={primaryButton} disabled={busy || !ticked.length} onClick={add}>
+                  {t("addPeopleSave")}
+                </button>
+              )}
+              <button type="button" className={secondaryButton} disabled={busy} onClick={() => setAdding(false)}>
+                {t("cancel")}
+              </button>
+            </div>
+          </div>
+        )}
         <div className="overflow-hidden rounded-[20px] bg-white">
           <ul className="divide-y divide-black/10">
             {people.map((p) => (

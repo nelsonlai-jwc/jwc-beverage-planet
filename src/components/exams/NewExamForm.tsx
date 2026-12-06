@@ -19,7 +19,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 
 export type MenuOption = { id: string; name: string; outletId: string; drinks: { id: string; label: string }[] };
-type Person = { id: string; full_name: string; role: string };
+export type Person = { id: string; full_name: string; role: string };
 
 const chip = (on: boolean) =>
   `inline-flex min-h-9 items-center rounded-full border px-3.5 text-sm font-semibold ${
@@ -38,7 +38,7 @@ function Chips<T extends number>({ values, value, onChange, label }: { values: r
   );
 }
 
-function TickList({
+export function TickList({
   items,
   ticked,
   onChange,

@@ -360,3 +360,14 @@ export async function grantRetake(examId: string, userId: string): Promise<{ ok:
   const { error } = await supabase.rpc("grant_exam_retake", { p_exam_id: examId, p_user_id: userId });
   return error ? { ok: false, error: "SAVE_FAILED" } : { ok: true };
 }
+
+/** Adds staff to an exam that is already out; they get the same attempts and closing time. */
+export async function addExamPeople(examId: string, userIds: string[]): Promise<{ ok: true } | Fail> {
+  const ids = z.array(z.string().uuid()).min(1).safeParse(userIds);
+  if (!ids.success) return { ok: false, error: "SAVE_FAILED" };
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("exam_invitees")
+    .insert(ids.data.map((user_id) => ({ exam_id: examId, user_id })));
+  return error ? { ok: false, error: error.code === "42501" ? "NOT_ALLOWED" : "SAVE_FAILED" } : { ok: true };
+}
