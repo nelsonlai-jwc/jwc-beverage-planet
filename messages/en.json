@@ -2531,6 +2531,10 @@
     "questionStats": "Questions",
     "questionStatsHint": "Share of staff who got each question right (best attempts). Low numbers show what to train.",
     "draftNotPublished": "This exam is a draft and not published yet.",
-    "backToResults": "Back to results"
+    "backToResults": "Back to results",
+    "addPeople": "Add staff",
+    "addPeopleHint": "They can sit it now, with the same number of tries and closing time.",
+    "addPeopleSave": "Add",
+    "allInvited": "Everyone in this outlet is already on the list."
   }
 }

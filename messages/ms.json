@@ -2531,6 +2531,10 @@
     "questionStats": "Soalan",
     "questionStatsHint": "Peratus staf yang menjawab betul setiap soalan (cubaan terbaik). Nombor rendah menunjukkan apa yang perlu dilatih.",
     "draftNotPublished": "Peperiksaan ini masih draf dan belum diterbitkan.",
-    "backToResults": "Kembali ke keputusan"
+    "backToResults": "Kembali ke keputusan",
+    "addPeople": "Tambah staf",
+    "addPeopleHint": "Mereka boleh menjawab sekarang, dengan bilangan cubaan dan masa tutup yang sama.",
+    "addPeopleSave": "Tambah",
+    "allInvited": "Semua staf cawangan ini sudah ada dalam senarai."
   }
 }
