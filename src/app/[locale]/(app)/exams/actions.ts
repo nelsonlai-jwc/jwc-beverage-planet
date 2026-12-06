@@ -340,10 +340,24 @@ export async function publishExam(examId: string): Promise<{ ok: true } | Fail> 
   return { ok: true };
 }
 
+/** Deletes an exam in any state with its photos, questions, invitees, attempts and answers. */
 export async function deleteExam(examId: string): Promise<{ ok: true } | Fail> {
   const supabase = await createClient();
+  // Photos first: storage lets them go only while the exam exists, and only for
+  // someone who may delete it (others remove nothing and the RPC refuses them).
+  const { data: files } = await supabase.storage.from(EXAM_MEDIA_BUCKET).list(examId, { limit: 1000 });
+  if (files?.length) {
+    const { error: removeError } = await supabase.storage
+      .from(EXAM_MEDIA_BUCKET)
+      .remove(files.map((f) => `${examId}/${f.name}`));
+    if (removeError) {
+      console.error("Exam photos not deleted", removeError);
+      return { ok: false, error: "SAVE_FAILED" };
+    }
+  }
   const { error } = await supabase.rpc("delete_exam", { p_exam_id: examId });
-  return error ? { ok: false, error: "SAVE_FAILED" } : { ok: true };
+  if (error) console.error("Exam not deleted", error);
+  return error ? { ok: false, error: error.code === "42501" ? "NOT_ALLOWED" : "SAVE_FAILED" } : { ok: true };
 }
 
 /** Closes the exam now (nobody can start; answers become visible to staff). */

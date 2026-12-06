@@ -1,9 +1,11 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
+import { deleteExam } from "@/app/[locale]/(app)/exams/actions";
 import { cardClass, errorText, mutedText, primaryButton, secondaryButton } from "@/components/ui/styles";
+import { toast } from "@/components/ui/toast";
 import { Link, useRouter } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -37,6 +39,9 @@ export type RunExam = {
   createdBy: string;
   invited: number;
   done: number;
+  // People who started it at least once (their answers go when it is deleted).
+  sat: number;
+  canDelete: boolean;
 };
 
 export function useExamTime() {
@@ -139,9 +144,44 @@ function MyExamCard({ exam }: { exam: MyExam }) {
   );
 }
 
+const deleteButton =
+  "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#c4161c] hover:bg-[#c4161c]/10 disabled:opacity-50";
+
 export function ExamList({ mine, run, canCreate }: { mine: MyExam[]; run: RunExam[]; canCreate: boolean }) {
   const t = useTranslations("Exams");
   const time = useExamTime();
+  const router = useRouter();
+  const [deleting, setDeleting] = useState<RunExam | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function remove() {
+    if (!deleting) return;
+    setBusy(true);
+    setError(null);
+    const result = await deleteExam(deleting.id);
+    setBusy(false);
+    if (!result.ok) return setError(t(result.error === "NOT_ALLOWED" ? "deleteNotAllowed" : "saveFailed"));
+    setDeleting(null);
+    toast("deleted");
+    router.refresh();
+  }
+
+  const askDelete = (e: RunExam) => (
+    <button
+      type="button"
+      className={deleteButton}
+      disabled={busy}
+      aria-label={t("deleteExamNamed", { name: e.title })}
+      title={t("delete")}
+      onClick={() => {
+        setError(null);
+        setDeleting(e);
+      }}
+    >
+      <Trash2 size={16} aria-hidden />
+    </button>
+  );
   return (
     <>
       <section className="flex flex-col gap-3">
@@ -162,6 +202,29 @@ export function ExamList({ mine, run, canCreate }: { mine: MyExam[]; run: RunExa
               {t("newExam")}
             </Link>
           </div>
+          {deleting && (
+            <div
+              role="alertdialog"
+              aria-label={t("delete")}
+              className="flex flex-col gap-3 rounded-[12px] border-[1.5px] border-[#c4161c] bg-white p-4"
+            >
+              <p className="text-sm font-semibold">{t("deleteAnyConfirm", { name: deleting.title, count: deleting.sat })}</p>
+              {error && <p className={errorText}>{error}</p>}
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={busy}
+                  className="inline-flex h-9 items-center justify-center rounded-full bg-[#c4161c] px-5 text-sm font-semibold text-white hover:bg-[#c4161c]/85 disabled:opacity-50"
+                  onClick={remove}
+                >
+                  {t("deleteYes")}
+                </button>
+                <button type="button" disabled={busy} className={secondaryButton} onClick={() => setDeleting(null)}>
+                  {t("cancel")}
+                </button>
+              </div>
+            </div>
+          )}
           {run.length === 0 ? (
             <p className={`${cardClass} text-sm`}>{t("noRun")}</p>
           ) : (
@@ -169,8 +232,11 @@ export function ExamList({ mine, run, canCreate }: { mine: MyExam[]; run: RunExa
               {/* Phone: rows; desktop: table. */}
               <ul className="divide-y divide-black/10 md:hidden">
                 {run.map((e) => (
-                  <li key={e.id}>
-                    <Link href={e.status === "DRAFT" ? `/exams/${e.id}/edit` : `/exams/${e.id}`} className="flex flex-col gap-1 p-4">
+                  <li key={e.id} className="flex items-center gap-2 pr-3">
+                    <Link
+                      href={e.status === "DRAFT" ? `/exams/${e.id}/edit` : `/exams/${e.id}`}
+                      className="flex min-w-0 flex-1 flex-col gap-1 p-4"
+                    >
                       <span className="flex items-center gap-2">
                         <span className={statusPill[e.status]}>{t(`status.${e.status}`)}</span>
                         <span className="font-semibold">{e.title}</span>
@@ -179,6 +245,7 @@ export function ExamList({ mine, run, canCreate }: { mine: MyExam[]; run: RunExa
                         {e.outlet} · {t("doneOf", { done: e.done, invited: e.invited })}
                       </span>
                     </Link>
+                    {e.canDelete && askDelete(e)}
                   </li>
                 ))}
               </ul>
@@ -191,6 +258,9 @@ export function ExamList({ mine, run, canCreate }: { mine: MyExam[]; run: RunExa
                     <th className="px-4 py-2 font-medium">{t("col.done")}</th>
                     <th className="px-4 py-2 font-medium">{t("col.closes")}</th>
                     <th className="px-4 py-2 font-medium">{t("col.createdBy")}</th>
+                    <th className="w-12 px-2 py-2">
+                      <span className="sr-only">{t("delete")}</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-black/10">
@@ -208,6 +278,7 @@ export function ExamList({ mine, run, canCreate }: { mine: MyExam[]; run: RunExa
                       <td className="px-4 py-2.5">{t("doneOf", { done: e.done, invited: e.invited })}</td>
                       <td className="px-4 py-2.5">{e.closesAt ? time(e.closesAt) : "—"}</td>
                       <td className="px-4 py-2.5">{e.createdBy}</td>
+                      <td className="px-2 py-1.5 text-right">{e.canDelete && askDelete(e)}</td>
                     </tr>
                   ))}
                 </tbody>
