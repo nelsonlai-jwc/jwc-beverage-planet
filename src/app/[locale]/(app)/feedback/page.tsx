@@ -2,6 +2,7 @@ import { ChevronDown, Download, ImageIcon, MessageSquare, MessageSquareReply, Pl
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { CopyForClaudeButton } from "@/components/feedback/CopyForClaudeButton";
 import { FeedbackTabKeys } from "@/components/feedback/FeedbackTabKeys";
+import { PagedList, PageSizePicker } from "@/components/common/Paging";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { mutedText, primaryButton, secondaryButton } from "@/components/ui/styles";
@@ -226,14 +227,15 @@ export default async function FeedbackPage({
           {status && <StatusBadge tone="grey">{statusText(status)}</StatusBadge>}
           {kind && <StatusBadge tone="grey">{t(`kind.${kind}`)}</StatusBadge>}
           {sort && <StatusBadge tone="grey">{t("sortPriority")}</StatusBadge>}
-          {isSuperAdmin && status === "ACCEPTED" && reports.length > 0 && (
-            <div className="ml-auto">
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            {isSuperAdmin && status === "ACCEPTED" && reports.length > 0 && (
               <CopyForClaudeButton
                 ids={reports.slice(0, 50).map((r) => r.id)}
                 label={t("copyAccepted", { count: Math.min(reports.length, 50) })}
               />
-            </div>
-          )}
+            )}
+            <PageSizePicker />
+          </div>
         </div>
 
         {/* Table header (desktop) */}
@@ -261,7 +263,7 @@ export default async function FeedbackPage({
             )}
           </div>
         ) : (
-          <ul>
+          <PagedList picker={false} footerClassName="border-t border-black/10 pb-4" resetKey={`${tab}|${status ?? ""}|${kind ?? ""}|${sort ?? ""}`}>
             {reports.map((report) => {
               const priority = priorityOf.get(report.id);
               const replied = report.admin_reply || report.reject_reasons.length > 0;
@@ -317,7 +319,7 @@ export default async function FeedbackPage({
                 </li>
               );
             })}
-          </ul>
+          </PagedList>
         )}
       </section>
     </div>

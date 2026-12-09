@@ -2540,5 +2540,11 @@
     "deleteExamNamed": "Delete exam {name}",
     "deleteNotAllowed": "Only the creator or an Admin can delete this exam.",
     "deleteAnyConfirm": "Delete exam “{name}”? Its questions, photos and the answers of {count, plural, =0 {no staff} one {# staff member} other {# staff}} will be deleted too. This cannot be undone."
+  },
+  "Paging": {
+    "show": "Show",
+    "perPage": "per page",
+    "showing": "Showing {shown} of {total}",
+    "loadMore": "Load more"
   }
 }

@@ -2540,5 +2540,11 @@
     "deleteExamNamed": "Padam peperiksaan {name}",
     "deleteNotAllowed": "Hanya pencipta atau Admin boleh memadam peperiksaan ini.",
     "deleteAnyConfirm": "Padam peperiksaan “{name}”? Soalan, foto dan jawapan {count} kakitangan juga akan dipadam. Tindakan ini tidak boleh dibatalkan."
+  },
+  "Paging": {
+    "show": "Papar",
+    "perPage": "setiap halaman",
+    "showing": "Memaparkan {shown} daripada {total}",
+    "loadMore": "Muat lagi"
   }
 }

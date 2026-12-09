@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { rememberRecipeList } from "@/lib/recipes/listMemory";
 
@@ -45,6 +45,7 @@ export function FilterSortBar<F extends string, S extends string>({
   sort,
   dir,
   onSort,
+  extra,
 }: {
   filterKeys: readonly F[];
   sortKeys: readonly S[];
@@ -56,6 +57,8 @@ export function FilterSortBar<F extends string, S extends string>({
   sort: S;
   dir: SortDir;
   onSort: (key: S, dir: SortDir) => void;
+  // Shown at the end of the chip row (the page size picker).
+  extra?: ReactNode;
 }) {
   const tf = useTranslations("Recipes.catalogueFilter");
 
@@ -169,6 +172,7 @@ export function FilterSortBar<F extends string, S extends string>({
             {tf("sortBy")}
           </button>
         </span>
+        {extra && <span className="ml-auto">{extra}</span>}
       </div>
 
       {open && anchor && (

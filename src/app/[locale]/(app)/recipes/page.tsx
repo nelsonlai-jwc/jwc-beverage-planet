@@ -16,6 +16,7 @@ import { RememberListFilters } from "@/components/recipes/RememberListFilters";
 import { recipeNameKey } from "@/lib/recipes/sync";
 import { MINE_STATUSES, mineStateFromSearch, type MineCard } from "@/lib/recipes/mine";
 import { RecipeName } from "@/components/recipes/RecipeName";
+import { PagedList } from "@/components/common/Paging";
 import { TagList, card, inputClass, primaryButton, secondaryButton } from "@/components/recipes/ui";
 
 type Tab = "mine" | "pending" | "catalogue" | "sync";
@@ -140,7 +141,7 @@ export default async function RecipesPage({
         {visible.length === 0 ? (
           <p className={card}>{t("staffEmpty")}</p>
         ) : (
-          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <PagedList className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" resetKey={search}>
             {visible.map((r) => (
               <li key={r.id}>
                 <Link href={`/recipes/${r.id}`} className={`${card} h-full hover:ring-2 hover:ring-black`}>
@@ -155,7 +156,7 @@ export default async function RecipesPage({
                 </Link>
               </li>
             ))}
-          </ul>
+          </PagedList>
         )}
       </div>
     );

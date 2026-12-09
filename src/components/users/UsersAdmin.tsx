@@ -21,6 +21,7 @@ import { sendPasswordResetEmail } from "@/lib/auth/passwordReset";
 import { createClient } from "@/lib/supabase/client";
 import type { Database } from "@/types/database";
 import { OutletPicker } from "./OutletPicker";
+import { PagedList, PageSizePicker } from "@/components/common/Paging";
 
 type UserStatus = Database["public"]["Enums"]["user_status"];
 type InvitationStatus = Database["public"]["Enums"]["invitation_status"];
@@ -593,9 +594,12 @@ export function UsersAdmin({
       )}
 
       <section className="flex flex-col gap-3" aria-labelledby="users-heading">
-        <h2 id="users-heading" className="text-base font-semibold">
-          {t("users")}
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="users-heading" className="text-base font-semibold">
+            {t("users")}
+          </h2>
+          <PageSizePicker />
+        </div>
         <div className="rounded-[20px] bg-white">
           <div
             aria-hidden="true"
@@ -609,7 +613,7 @@ export function UsersAdmin({
             <span>{t("status")}</span>
             <span className="w-8" />
           </div>
-          <ul>
+          <PagedList picker={false} footerClassName="border-t border-black/10 pb-4">
             {users.map((user) => {
               const roleText = user.superAdmin
                 ? t("superAdmin")
@@ -832,7 +836,7 @@ export function UsersAdmin({
                 </li>
               );
             })}
-          </ul>
+          </PagedList>
         </div>
       </section>
     </div>
