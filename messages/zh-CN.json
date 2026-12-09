@@ -2540,5 +2540,11 @@
     "deleteExamNamed": "删除考试 {name}",
     "deleteNotAllowed": "只有出题人或 Admin 可以删除这场考试。",
     "deleteAnyConfirm": "删除考试「{name}」？题目、照片和 {count} 位员工的作答记录也会一起删除，无法恢复。"
+  },
+  "Paging": {
+    "show": "每页显示",
+    "perPage": "条",
+    "showing": "已显示 {shown} / {total} 条",
+    "loadMore": "加载更多"
   }
 }

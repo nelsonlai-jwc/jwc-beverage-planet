@@ -8,6 +8,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { RETURN_PRESETS } from "@/lib/recipes/return-presets";
 import { toast } from "@/components/ui/toast";
 import type { BeverageTemp } from "@/lib/recipes/types";
+import { LoadMore, PageSizeSelect, usePaging } from "@/components/common/Paging";
 import { RecipeName } from "./RecipeName";
 import { explainApprovalError } from "./ReviewActions";
 import { alertClass, card, primaryButton, secondaryButton, smallButton, textareaClass } from "./ui";
@@ -67,6 +68,8 @@ export function PendingList({ cards }: { cards: PendingCard[] }) {
     setAiProgress(null);
   }
 
+  // Only the first page of cards is drawn; Load more adds the next.
+  const paging = usePaging(cards.map((c) => c.id).join());
   const selected = cards.filter((c) => picked.has(c.id));
   const allPicked = cards.length > 0 && cards.every((c) => picked.has(c.id));
   const toggle = (id: string) =>
@@ -99,10 +102,13 @@ export function PendingList({ cards }: { cards: PendingCard[] }) {
             {t("bulk.selectAll", { count: cards.length })}
           </label>
         )}
+        <span className="ml-auto">
+          <PageSizeSelect size={paging.size} onChange={paging.setSize} />
+        </span>
       </div>
 
       <ul className="flex flex-col gap-3">
-        {cards.map((c) => (
+        {cards.slice(0, paging.limit).map((c) => (
           <li key={c.id} className="relative">
             {/* In select mode a tap anywhere on the card ticks it instead of opening it. */}
             {selecting && (
@@ -132,6 +138,7 @@ export function PendingList({ cards }: { cards: PendingCard[] }) {
           </li>
         ))}
       </ul>
+      <LoadMore shown={paging.limit} total={cards.length} onMore={paging.more} />
 
       {selecting && (
         <>

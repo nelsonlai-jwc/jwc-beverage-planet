@@ -9,6 +9,7 @@ import {
   type ApprovalStatus,
 } from "@/components/materials/ui";
 import { MaterialTable } from "@/components/materials/MaterialTable";
+import { PagedList } from "@/components/common/Paging";
 import { SORT_KEYS, filtersFromSearch, type MaterialRow, type SortKey } from "@/lib/materials/table";
 import { Link } from "@/i18n/navigation";
 import { formatMoney, formatUnitCost } from "@/lib/materials/decimal";
@@ -305,7 +306,7 @@ async function PackagingList({
       {rows.length === 0 ? (
         <p className="rounded-[20px] bg-white p-6 text-sm text-[#3d3f3a]">{t("emptyPackaging")}</p>
       ) : (
-        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <PagedList className="grid gap-3 md:grid-cols-2 xl:grid-cols-3" resetKey={`${q}|${status ?? ""}`}>
           {rows.map((row) => (
             <li key={row.id}>
               <Link
@@ -326,7 +327,7 @@ async function PackagingList({
               </Link>
             </li>
           ))}
-        </ul>
+        </PagedList>
       )}
     </div>
   );

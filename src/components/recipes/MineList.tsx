@@ -15,6 +15,7 @@ import {
   type MineSortKey,
 } from "@/lib/recipes/mine";
 import { ArchiveRecipeButton, DeleteDraftRecipeButton } from "./RecipeRemove";
+import { LoadMore, PageSizeSelect, usePaging } from "@/components/common/Paging";
 import { FilterSortBar, writeFilterSortUrl, type SortDir } from "./FilterSortBar";
 import { StatusBadge, TagList, card, inputClass, secondaryButton, smallButton } from "./ui";
 import { RecipeName } from "./RecipeName";
@@ -102,6 +103,9 @@ export function MineList({
     () => sortRows(rows.filter((row) => matches(row, filters)), sort, dir, styles),
     [rows, filters, sort, dir, styles],
   );
+  // Only the first page of cards is drawn; Load more adds the next.
+  const paging = usePaging(JSON.stringify([filters, sort, dir, search]));
+  const page = shown.slice(0, paging.limit);
 
   // Archived recipes can't be copied or deleted, so they can't be selected.
   const selectable = shown.filter((r) => !r.archived);
@@ -184,6 +188,7 @@ export function MineList({
         sort={sort}
         dir={dir}
         onSort={applySort}
+        extra={<PageSizeSelect size={paging.size} onChange={paging.setSize} />}
       />
 
       <div className="flex flex-wrap items-center gap-2">
@@ -217,7 +222,7 @@ export function MineList({
         <p className={card}>{t("mineEmpty")}</p>
       ) : (
         <ul className="flex flex-col gap-3">
-          {shown.map((r) => (
+          {page.map((r) => (
             <li
               key={r.id}
               className={`${card} relative gap-2 hover:ring-2 hover:ring-black ${selecting && picked.has(r.id) ? "ring-2 ring-black" : ""} ${selecting && r.archived ? "opacity-60" : ""}`}
@@ -277,6 +282,7 @@ export function MineList({
           ))}
         </ul>
       )}
+      <LoadMore shown={paging.limit} total={shown.length} onMore={paging.more} />
 
       {selecting && (
         <>

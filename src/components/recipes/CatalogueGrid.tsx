@@ -16,6 +16,7 @@ import {
   type CatalogueSortKey,
 } from "@/lib/recipes/catalogue";
 import { PurposeBadge, TagList, card, inputClass, primaryButton, secondaryButton } from "./ui";
+import { LoadMore, PageSizeSelect, usePaging } from "@/components/common/Paging";
 import { FilterSortBar, writeFilterSortUrl } from "./FilterSortBar";
 import { RecipeName } from "./RecipeName";
 
@@ -86,6 +87,9 @@ export function CatalogueGrid({
     () => sortRows(rows.filter((row) => matches(row, filters)), sort, dir, styles),
     [rows, filters, sort, dir, styles],
   );
+  // Only the first page of cards is drawn; Load more adds the next.
+  const paging = usePaging(JSON.stringify([filters, sort, dir, search]));
+  const page = shown.slice(0, paging.limit);
 
   const setFilter = (key: CatalogueFilterKey, value: string) => {
     const next = { ...filters, [key]: value };
@@ -150,13 +154,14 @@ export function CatalogueGrid({
         sort={sort}
         dir={dir}
         onSort={applySort}
+        extra={<PageSizeSelect size={paging.size} onChange={paging.setSize} />}
       />
 
       {shown.length === 0 ? (
         <p className={card}>{rows.length === 0 ? t("catalogueEmpty") : t("mineEmpty")}</p>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {shown.map((r) => (
+          {page.map((r) => (
             <li key={r.id} className={card}>
               {r.photo ? (
                 // eslint-disable-next-line @next/next/no-img-element -- signed storage URLs
@@ -192,6 +197,7 @@ export function CatalogueGrid({
           ))}
         </ul>
       )}
+      <LoadMore shown={paging.limit} total={shown.length} onMore={paging.more} />
     </div>
   );
 }

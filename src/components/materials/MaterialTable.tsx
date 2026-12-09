@@ -13,6 +13,7 @@ import {
   type SortKey,
 } from "@/lib/materials/table";
 import { StatusBadge, UnavailableBadge } from "./ui";
+import { LoadMore, PageSizeSelect, usePaging } from "@/components/common/Paging";
 
 const CHIPS = ["name", "brand", "type", "pack", "cost", "status", "updated"] as const;
 type ChipKey = (typeof CHIPS)[number];
@@ -114,6 +115,9 @@ export function MaterialTable({
     () => sortRows(rows.filter((row) => matches(row, filters)), sort, dir),
     [rows, filters, sort, dir],
   );
+  // Only the first page of rows is drawn; Load more adds the next.
+  const paging = usePaging(JSON.stringify([filters, sort, dir]));
+  const page = shown.slice(0, paging.limit);
 
   const setFilter = (key: keyof MaterialFilters, value: string) => {
     const next = { ...filters, [key]: value };
@@ -440,6 +444,9 @@ export function MaterialTable({
             {t("tableFilter.sortBy")}
           </button>
         </span>
+        <span className="ml-auto">
+          <PageSizeSelect size={paging.size} onChange={paging.setSize} />
+        </span>
       </div>
 
       {open && anchor && (
@@ -478,7 +485,7 @@ export function MaterialTable({
       ) : (
         <>
           <ul className="grid gap-3 md:grid-cols-2 xl:hidden">
-            {shown.map((row) => (
+            {page.map((row) => (
               <li key={row.id}>
                 <Link href={`/raw-materials/${row.id}`} className="flex flex-col gap-2 rounded-[20px] bg-white p-4">
                   <div className="flex items-start justify-between gap-3">
@@ -521,7 +528,7 @@ export function MaterialTable({
                 </tr>
               </thead>
               <tbody>
-                {shown.map((row) => (
+                {page.map((row) => (
                   <tr key={row.id} className="border-b border-black/10 last:border-0">
                     <td className="px-5 py-3">
                       <Link href={`/raw-materials/${row.id}`} className="font-semibold underline">
@@ -549,6 +556,7 @@ export function MaterialTable({
               </tbody>
             </table>
           </div>
+          <LoadMore shown={paging.limit} total={shown.length} onMore={paging.more} />
         </>
       )}
     </div>
