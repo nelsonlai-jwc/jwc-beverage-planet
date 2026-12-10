@@ -863,7 +863,12 @@
       "change": "Perubahan",
       "affected": "{count, plural, =0 {Belum ada resipi yang diluluskan menggunakannya.} one {Menjejaskan # resipi yang diluluskan.} other {Menjejaskan # resipi yang diluluskan.}}",
       "submit": "Hantar untuk kelulusan",
-      "cancel": "Batal"
+      "cancel": "Batal",
+      "openPack": "Tukar harga atau saiz pek",
+      "packSize": "Saiz pek",
+      "unit": "Unit",
+      "sizeChange": "Saiz pek: {old} → {new}",
+      "unitWarning": "{count, plural, other {# resipi yang diluluskan menggunakan}} bahan ini. Selepas kelulusan, baris resipi dalam {old} akan menunjukkan \"Unit tidak sepadan\" sehingga ditukar kepada {new}."
     },
     "addPack": {
       "open": "Tambah saiz pek lain",
@@ -920,7 +925,8 @@
       "OPEN_PRICE_EXISTS": "Harga lain sedang menunggu kelulusan. Luluskan atau pulangkannya terlebih dahulu.",
       "NO_PREVIOUS_PRICE": "Tiada harga terdahulu untuk dikembalikan.",
       "LATER_CHANGES": "Perubahan harga yang lebih baharu telah diluluskan. Batalkan perubahan harga itu terlebih dahulu.",
-      "TEXT_TOO_LONG": "Asal, varieti atau proses melebihi 100 aksara."
+      "TEXT_TOO_LONG": "Asal, varieti atau proses melebihi 100 aksara.",
+      "PACK_SIZE_EXISTS": "Pek lain bagi bahan ini sudah mempunyai saiz dan unit yang sama."
     },
     "export": "Eksport CSV",
     "import": {

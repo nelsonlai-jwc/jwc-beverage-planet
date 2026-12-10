@@ -10,6 +10,8 @@ import {
   type ReviewKind,
 } from "@/app/[locale]/(app)/raw-materials/actions";
 import { useRouter } from "@/i18n/navigation";
+import { divide, formatUnitCost } from "@/lib/materials/decimal";
+import { UNITS, type MeasureUnit } from "@/lib/recipes/types";
 import { errorClass, inputClass, primaryButtonClass, secondaryButtonClass } from "./ui";
 
 export function useAction() {
@@ -161,25 +163,40 @@ export function WithdrawButton({
 /**
  * New price for an approved pack or packaging item: shows old, new and the change
  * before sending it for approval. The current price stays in effect until then.
+ * For a material pack ("pack") the size and unit can change with the price.
  */
 export function PriceChangeForm({
   id,
   oldPrice,
   affected,
+  pack,
   submit,
 }: {
   id: string;
   oldPrice: number | null;
   affected: number;
-  submit: (id: string, amount: string, freeReason: string) => Promise<ActionResult>;
+  pack?: { quantity: number; unit: MeasureUnit };
+  submit: (
+    id: string,
+    amount: string,
+    freeReason: string,
+    quantity?: string,
+    unit?: MeasureUnit,
+  ) => Promise<ActionResult>;
 }) {
   const t = useTranslations("RawMaterials.priceChange");
   const { error, pending, run } = useAction();
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState("");
   const [freeReason, setFreeReason] = useState("");
+  const [quantity, setQuantity] = useState(pack ? String(pack.quantity) : "");
+  const [unit, setUnit] = useState<MeasureUnit | undefined>(pack?.unit);
+  const validQuantity = /^\d+(\.\d+)?$/.test(quantity) && Number(quantity) > 0;
+  const sizeChanged = !!pack && (Number(quantity) !== pack.quantity || unit !== pack.unit);
+  const unitChanged = !!pack && unit !== pack.unit;
 
   const newPrice = /^\d+(\.\d+)?$/.test(amount) ? Number(amount) : null;
+  const newUnitCost = pack && newPrice !== null && validQuantity ? divide(String(newPrice), quantity) : null;
   const change =
     newPrice !== null && oldPrice !== null && oldPrice > 0
       ? ((newPrice - oldPrice) / oldPrice) * 100
@@ -188,7 +205,7 @@ export function PriceChangeForm({
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className={secondaryButtonClass}>
-        {t("open")}
+        {pack ? t("openPack") : t("open")}
       </button>
     );
   }
@@ -211,6 +228,39 @@ export function PriceChangeForm({
           />
         </div>
       </div>
+      {pack && (
+        <div className="grid gap-3 sm:grid-cols-[1fr_120px]">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor={`size-${id}`} className="text-sm font-semibold">
+              {t("packSize")}
+            </label>
+            <input
+              id={`size-${id}`}
+              inputMode="decimal"
+              value={quantity}
+              onChange={(event) => setQuantity(event.target.value.replace(",", "."))}
+              className={inputClass}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor={`unit-${id}`} className="text-sm font-semibold">
+              {t("unit")}
+            </label>
+            <select
+              id={`unit-${id}`}
+              value={unit}
+              onChange={(event) => setUnit(event.target.value as MeasureUnit)}
+              className={inputClass}
+            >
+              {UNITS.map((u) => (
+                <option key={u} value={u}>
+                  {u}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      )}
       {newPrice === 0 && (
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`free-${id}`} className="text-sm font-semibold">
@@ -231,7 +281,14 @@ export function PriceChangeForm({
         </div>
         <div>
           <dt className="text-[#3d3f3a]">{t("new")}</dt>
-          <dd className="font-semibold tabular-nums">{newPrice !== null ? `RM${newPrice.toFixed(2)}` : "—"}</dd>
+          <dd className="font-semibold tabular-nums">
+            {newPrice !== null ? `RM${newPrice.toFixed(2)}` : "—"}
+            {newUnitCost && newUnitCost !== "DIV_ZERO" && (
+              <span className="block text-xs font-normal text-[#3d3f3a]">
+                RM{formatUnitCost(newUnitCost)} / {unit}
+              </span>
+            )}
+          </dd>
         </div>
         <div>
           <dt className="text-[#3d3f3a]">{t("change")}</dt>
@@ -240,12 +297,22 @@ export function PriceChangeForm({
           </dd>
         </div>
       </dl>
+      {pack && sizeChanged && validQuantity && (
+        <p className="text-sm font-semibold">
+          {t("sizeChange", { old: `${pack.quantity} ${pack.unit}`, new: `${Number(quantity)} ${unit}` })}
+        </p>
+      )}
       <p className="text-[13px] text-[#3d3f3a]">{t("affected", { count: affected })}</p>
+      {unitChanged && affected > 0 && (
+        <p role="status" className={errorClass}>
+          {t("unitWarning", { count: affected, old: pack?.unit ?? "", new: unit ?? "" })}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          disabled={pending || newPrice === null}
-          onClick={() => run(() => submit(id, amount, freeReason), () => setOpen(false), "submitted")}
+          disabled={pending || newPrice === null || (!!pack && !validQuantity)}
+          onClick={() => run(() => submit(id, amount, freeReason, pack ? quantity : undefined, unit), () => setOpen(false), "submitted")}
           className={primaryButtonClass}
         >
           {t("submit")}

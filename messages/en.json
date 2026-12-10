@@ -863,7 +863,12 @@
       "change": "Change",
       "affected": "{count, plural, =0 {No approved recipes use this yet.} one {Affects # approved recipe.} other {Affects # approved recipes.}}",
       "submit": "Submit for approval",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "openPack": "Change price or pack size",
+      "packSize": "Pack size",
+      "unit": "Unit",
+      "sizeChange": "Pack size: {old} → {new}",
+      "unitWarning": "{count, plural, one {# approved recipe uses} other {# approved recipes use}} this material. After approval, recipe lines in {old} will show \"Unit mismatch\" until they are changed to {new}."
     },
     "addPack": {
       "open": "Add another pack size",
@@ -920,7 +925,8 @@
       "OPEN_PRICE_EXISTS": "Another price is pending approval. Approve or return it first.",
       "NO_PREVIOUS_PRICE": "There is no earlier price to go back to.",
       "LATER_CHANGES": "A later price change was approved. Undo that price change first.",
-      "TEXT_TOO_LONG": "Origin, variety or process is longer than 100 characters."
+      "TEXT_TOO_LONG": "Origin, variety or process is longer than 100 characters.",
+      "PACK_SIZE_EXISTS": "Another pack of this material already has this size and unit."
     },
     "export": "Export CSV",
     "import": {

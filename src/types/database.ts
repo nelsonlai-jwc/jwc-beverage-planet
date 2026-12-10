@@ -1801,9 +1801,11 @@ export type Database = {
           free_reason: string | null
           id: string
           pack_id: string
+          pack_quantity: number | null
           price: number
           revision: number
           status: Database["public"]["Enums"]["approval_status"]
+          unit: Database["public"]["Enums"]["measure_unit"] | null
           updated_at: string
         }
         Insert: {
@@ -1816,9 +1818,11 @@ export type Database = {
           free_reason?: string | null
           id?: string
           pack_id: string
+          pack_quantity?: number | null
           price: number
           revision?: number
           status?: Database["public"]["Enums"]["approval_status"]
+          unit?: Database["public"]["Enums"]["measure_unit"] | null
           updated_at?: string
         }
         Update: {
@@ -1831,9 +1835,11 @@ export type Database = {
           free_reason?: string | null
           id?: string
           pack_id?: string
+          pack_quantity?: number | null
           price?: number
           revision?: number
           status?: Database["public"]["Enums"]["approval_status"]
+          unit?: Database["public"]["Enums"]["measure_unit"] | null
           updated_at?: string
         }
         Relationships: [

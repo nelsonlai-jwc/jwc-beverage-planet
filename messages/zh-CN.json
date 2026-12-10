@@ -863,7 +863,12 @@
       "change": "变化",
       "affected": "{count, plural, =0 {目前没有已批准配方使用。} other {影响 # 个已批准配方。}}",
       "submit": "提交审批",
-      "cancel": "取消"
+      "cancel": "取消",
+      "openPack": "修改价格或包装规格",
+      "packSize": "包装规格",
+      "unit": "单位",
+      "sizeChange": "包装规格：{old} → {new}",
+      "unitWarning": "有 {count} 个已批准配方使用这个原料。批准后，配方中以 {old} 记录的用量会显示「单位不符」，需改成 {new}。"
     },
     "addPack": {
       "open": "新增其他包装规格",
@@ -920,7 +925,8 @@
       "OPEN_PRICE_EXISTS": "已有另一个价格在等待审批，请先批准或退回。",
       "NO_PREVIOUS_PRICE": "没有更早的价格可以恢复。",
       "LATER_CHANGES": "之后已批准过改价，请先撤回那次改价。",
-      "TEXT_TOO_LONG": "产地、品种或处理法超过 100 个字符。"
+      "TEXT_TOO_LONG": "产地、品种或处理法超过 100 个字符。",
+      "PACK_SIZE_EXISTS": "这个原料已有另一个相同规格和单位的包装。"
     },
     "export": "导出 CSV",
     "import": {

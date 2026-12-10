@@ -43,7 +43,7 @@ export default async function MaterialPage({
   const { data: material } = await supabase
     .from("materials")
     .select(
-      "*, material_types(name), material_packs!material_packs_material_id_fkey(id, pack_quantity, unit, description, status, created_at, material_price_versions(id, price, free_reason, status, effective_from, created_at))",
+      "*, material_types(name), material_packs!material_packs_material_id_fkey(id, pack_quantity, unit, description, status, created_at, material_price_versions(id, price, free_reason, status, effective_from, created_at, pack_quantity, unit))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -264,17 +264,39 @@ export default async function MaterialPage({
                         <span className="text-sm font-semibold">{t("detail.proposedPrice")}</span>
                         <StatusBadge status={pack.proposed.status} />
                       </div>
+                      {pack.proposed.pack_quantity !== null &&
+                        pack.proposed.unit !== null &&
+                        (pack.proposed.pack_quantity !== pack.pack_quantity || pack.proposed.unit !== pack.unit) && (
+                          <p className="text-sm font-semibold">
+                            {t("priceChange.sizeChange", {
+                              old: `${pack.pack_quantity} ${pack.unit}`,
+                              new: `${pack.proposed.pack_quantity} ${pack.proposed.unit}`,
+                            })}
+                          </p>
+                        )}
                       <PriceComparison
                         oldPrice={pack.current?.price ?? null}
                         newPrice={pack.proposed.price}
-                        unit={pack.unit}
-                        quantity={pack.pack_quantity}
+                        unit={pack.proposed.unit ?? pack.unit}
+                        quantity={pack.proposed.pack_quantity ?? pack.pack_quantity}
                         labels={{
                           old: t("priceChange.old"),
                           new: t("priceChange.new"),
                           change: t("priceChange.change"),
                         }}
                       />
+                      {pack.proposed.unit !== null &&
+                        pack.proposed.unit !== pack.unit &&
+                        pack.id === material.cost_pack_id &&
+                        (affected ?? 0) > 0 && (
+                          <p role="status" className="text-sm font-semibold text-[#c4161c]">
+                            {t("priceChange.unitWarning", {
+                              count: affected ?? 0,
+                              old: pack.unit,
+                              new: pack.proposed.unit,
+                            })}
+                          </p>
+                        )}
                       {isAdmin && pack.proposed.status === "PENDING" && material.status === "APPROVED" && pack.status === "APPROVED" && (
                         <ReviewActions kind="price" id={pack.proposed.id} />
                       )}
@@ -291,6 +313,7 @@ export default async function MaterialPage({
                       id={pack.id}
                       oldPrice={pack.current?.price ?? null}
                       affected={pack.id === material.cost_pack_id ? (affected ?? 0) : 0}
+                      pack={{ quantity: pack.pack_quantity, unit: pack.unit }}
                       submit={proposeMaterialPrice}
                     />
                   )}
