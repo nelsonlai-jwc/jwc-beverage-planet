@@ -120,7 +120,7 @@ export type MaterialRow = {
   specification: string | null;
   description: string | null;
   pack_quantity: number;
-  unit: "g" | "ml";
+  unit: "g" | "ml" | "nos";
   price: number | null;
   free_reason: string | null;
   pack_description: string | null;
@@ -195,7 +195,7 @@ export function checkMaterialFile(
     if (!type) errors.push("TYPE_UNKNOWN");
     if (!isPositiveDecimal(values.pack_size.trim())) errors.push("PACK_QUANTITY_INVALID");
     const unit = values.unit.trim().toLowerCase();
-    if (unit !== "g" && unit !== "ml") errors.push("UNIT_INVALID");
+    if (unit !== "g" && unit !== "ml" && unit !== "nos") errors.push("UNIT_INVALID");
     const price = checkPrice(values, errors);
     const percents = (["abv", "bx"] as const).map((key) => {
       const value = values[key].trim();
@@ -227,7 +227,7 @@ export function checkMaterialFile(
       specification: optional(values.specification),
       description: optional(values.description),
       pack_quantity: Number(values.pack_size.trim()),
-      unit: unit === "g" ? "g" : "ml",
+      unit: unit === "g" ? "g" : unit === "nos" ? "nos" : "ml",
       price,
       free_reason: optional(values.free_reason),
       pack_description: optional(values.pack_description),

@@ -84,8 +84,8 @@
       },
       "unit": {
         "label": "Unit",
-        "rule": "g and ml only; not free text.",
-        "adminRule": "Fixed: g and ml."
+        "rule": "g, ml and nos only; not free text.",
+        "adminRule": "Fixed: g, ml and nos."
       },
       "temp": {
         "label": "Temp",
@@ -910,7 +910,7 @@
       "IMPORT_EMPTY": "The file has no rows to import.",
       "NAME_TOO_LONG": "Name is longer than 120 characters.",
       "TYPE_UNKNOWN": "Type is not one of the material types in Setting.",
-      "UNIT_INVALID": "Unit must be g or ml.",
+      "UNIT_INVALID": "Unit must be g, ml or nos.",
       "YES_NO_INVALID": "Use yes or no.",
       "DUPLICATE_EXISTING": "Already exists in the system.",
       "DUPLICATE_IN_FILE": "Appears twice in the file.",
@@ -928,7 +928,7 @@
       "title": "Import from CSV",
       "intro": "Add many items at once. Every row is checked first; nothing is saved until all rows are correct.",
       "step1": "1. Choose a file",
-      "materialsHint": "Use the template. Required columns: name, type, pack_size and unit (g or ml). Write yes in no_brand for products without a brand. Leave the price blank if unknown.",
+      "materialsHint": "Use the template. Required columns: name, type, pack_size and unit (g, ml or nos). Write yes in no_brand for products without a brand. Leave the price blank if unknown.",
       "packagingHint": "Use the template. Required column: name. The price is per piece; leave it blank if unknown.",
       "template": "Download template",
       "choose": "Choose CSV file",
@@ -1440,7 +1440,7 @@
         "STYLE_UNKNOWN": "Unknown style \"{name}\".",
         "TEMP_UNKNOWN": "Unknown temperature \"{name}\".",
         "PURPOSE_UNKNOWN": "Unknown purpose \"{name}\".",
-        "YIELD_INVALID": "Yield must be a number with g or ml, e.g. 1000 ml.",
+        "YIELD_INVALID": "Yield must be a number with g, ml or nos, e.g. 1000 ml.",
         "INTRO_TOO_LONG": "Introduction is longer than 2000 characters.",
         "INGREDIENT_UNKNOWN": "Ingredient \"{name}\" is not in Raw Materials or Prep Materials.",
         "INGREDIENT_AMBIGUOUS": "Several raw materials are called \"{name}\"; add the brand in brackets.",

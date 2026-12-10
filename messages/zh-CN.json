@@ -84,8 +84,8 @@
       },
       "unit": {
         "label": "单位",
-        "rule": "仅 g 和 ml，不是自由文本。",
-        "adminRule": "固定：g 和 ml。"
+        "rule": "仅 g、ml 和 nos，不是自由文本。",
+        "adminRule": "固定：g、ml 和 nos。"
       },
       "temp": {
         "label": "温度",
@@ -910,7 +910,7 @@
       "IMPORT_EMPTY": "文件里没有可导入的行。",
       "NAME_TOO_LONG": "名称超过 120 个字。",
       "TYPE_UNKNOWN": "类别不在设置的原料类别里。",
-      "UNIT_INVALID": "单位必须是 g 或 ml。",
+      "UNIT_INVALID": "单位必须是 g、ml 或 nos。",
       "YES_NO_INVALID": "请填 yes 或 no。",
       "DUPLICATE_EXISTING": "系统里已经有这个项目。",
       "DUPLICATE_IN_FILE": "文件里重复出现。",
@@ -928,7 +928,7 @@
       "title": "从 CSV 导入",
       "intro": "一次加入多项。每一行会先检查，全部正确才会保存。",
       "step1": "1. 选择文件",
-      "materialsHint": "请使用模板。必填栏位：name、type、pack_size 和 unit（g 或 ml）。没有品牌的产品在 no_brand 填 yes。价格不知道就留空。",
+      "materialsHint": "请使用模板。必填栏位：name、type、pack_size 和 unit（g、ml 或 nos）。没有品牌的产品在 no_brand 填 yes。价格不知道就留空。",
       "packagingHint": "请使用模板。必填栏位：name。价格按每件计算，不知道就留空。",
       "template": "下载模板",
       "choose": "选择 CSV 文件",
@@ -1440,7 +1440,7 @@
         "STYLE_UNKNOWN": "未知的 Style「{name}」。",
         "TEMP_UNKNOWN": "未知的温度「{name}」。",
         "PURPOSE_UNKNOWN": "未知的用途「{name}」。",
-        "YIELD_INVALID": "产量必须是数字加 g 或 ml，例如 1000 ml。",
+        "YIELD_INVALID": "产量必须是数字加 g、ml 或 nos，例如 1000 ml。",
         "INTRO_TOO_LONG": "简介超过 2000 个字。",
         "INGREDIENT_UNKNOWN": "原料「{name}」不在原料或预制原料里。",
         "INGREDIENT_AMBIGUOUS": "有多个原料叫「{name}」，请在括号里加上品牌。",
