@@ -47,7 +47,7 @@ export default async function ApprovalsPage({
       supabase
         .from("material_price_versions")
         .select(
-          "id, price, free_reason, created_by, updated_at, material_packs!inner(id, pack_quantity, unit, status, material_id, materials!material_packs_material_id_fkey(id, name, brand), material_price_versions(price, status))",
+          "id, price, free_reason, created_by, updated_at, pack_quantity, unit, material_packs!inner(id, pack_quantity, unit, status, material_id, materials!material_packs_material_id_fkey(id, name, brand, cost_pack_id), material_price_versions(price, status))",
         )
         .eq("status", "PENDING")
         .eq("material_packs.status", "APPROVED"),
@@ -255,14 +255,32 @@ export default async function ApprovalsPage({
               requester={requestedBy(row.created_by)}
               requestedAt={requestedAt(row.updated_at)}
             />
+            {row.pack_quantity !== null &&
+              row.unit !== null &&
+              (row.pack_quantity !== row.pack.pack_quantity || row.unit !== row.pack.unit) && (
+                <p className="text-sm font-semibold">
+                  {t("priceChange.sizeChange", {
+                    old: `${row.pack.pack_quantity} ${row.pack.unit}`,
+                    new: `${row.pack_quantity} ${row.unit}`,
+                  })}
+                </p>
+              )}
             <PriceComparison
               oldPrice={row.current}
               newPrice={row.price}
-              unit={row.pack.unit}
-              quantity={row.pack.pack_quantity}
+              unit={row.unit ?? row.pack.unit}
+              quantity={row.pack_quantity ?? row.pack.pack_quantity}
               labels={labels}
             />
             <p className="text-[13px] text-[#3d3f3a]">{t("priceChange.affected", { count: row.affected })}</p>
+            {row.unit !== null &&
+              row.unit !== row.pack.unit &&
+              row.pack.materials.cost_pack_id === row.pack.id &&
+              row.affected > 0 && (
+                <p role="status" className="text-sm font-semibold text-[#c4161c]">
+                  {t("priceChange.unitWarning", { count: row.affected, old: row.pack.unit, new: row.unit })}
+                </p>
+              )}
             <ReviewActions kind="price" id={row.id} />
           </article>
         ))}

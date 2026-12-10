@@ -21,6 +21,7 @@ const KNOWN_ERRORS = [
   "PACK_NOT_APPROVED",
   "PACKAGING_NOT_APPROVED",
   "PRICE_ALREADY_PENDING",
+  "PACK_SIZE_EXISTS",
   "REASON_REQUIRED",
   "NOT_EDITABLE",
   "NOT_ARCHIVABLE",
@@ -346,15 +347,22 @@ export async function withdrawMaterial(materialId: string): Promise<ActionResult
   return error ? fail(error) : { ok: true };
 }
 
-/** Price change on an approved pack: a new price version sent straight for approval. */
+/**
+ * Price change on an approved pack: a new price version sent straight for approval.
+ * It carries the pack size and unit, which replace the pack's own once approved.
+ */
 export async function proposeMaterialPrice(
   packId: string,
   amount: string,
   freeReason: string,
+  quantity?: string,
+  unit?: Unit,
 ): Promise<ActionResult> {
   if (blank(amount)) return { ok: false, error: "PRICE_INVALID" };
   const invalid = checkPrice(amount, freeReason);
   if (invalid) return { ok: false, error: invalid };
+  if (quantity === undefined || unit === undefined) return { ok: false, error: "PACK_QUANTITY_INVALID" };
+  if (!isPositiveDecimal(quantity)) return { ok: false, error: "PACK_QUANTITY_INVALID" };
 
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -363,6 +371,8 @@ export async function proposeMaterialPrice(
       pack_id: packId,
       price: Number(amount),
       free_reason: blank(freeReason) ? null : freeReason.trim(),
+      pack_quantity: Number(quantity),
+      unit,
     })
     .select("id")
     .single();
