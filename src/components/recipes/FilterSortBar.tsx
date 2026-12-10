@@ -7,7 +7,7 @@ import { rememberRecipeList } from "@/lib/recipes/listMemory";
 // Filter chips + "Sort by" menu shared by the recipe list tabs (Approved catalogue, My outlets).
 
 const compactInput =
-  "h-9 w-full min-w-0 rounded-lg border border-black/35 bg-white px-2 text-sm font-normal";
+  "h-9 w-full min-w-0 rounded-lg border border-black/35 bg-white px-2 text-base font-normal sm:text-sm";
 
 const chipBase =
   "inline-flex h-8 shrink-0 items-center rounded-full border border-black/70 text-[13px] font-semibold whitespace-nowrap";
@@ -78,7 +78,11 @@ export function FilterSortBar<F extends string, S extends string>({
       if (e.type === "mousedown" && (e.target as HTMLElement).closest("[data-chip]")) return;
       setOpen(null);
     };
-    const onResize = () => setOpen(null);
+    // iPhone scrolls/zooms the page when an input in the pop-up gets focus; don't close then.
+    const onResize = () => {
+      if (popRef.current?.contains(document.activeElement)) return;
+      setOpen(null);
+    };
     document.addEventListener("mousedown", close);
     document.addEventListener("keydown", close);
     window.addEventListener("resize", onResize);

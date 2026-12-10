@@ -19,7 +19,7 @@ const CHIPS = ["name", "brand", "type", "pack", "cost", "status", "updated"] as 
 type ChipKey = (typeof CHIPS)[number];
 
 const compactInput =
-  "h-9 w-full min-w-0 rounded-lg border border-black/35 bg-white px-2 text-sm font-normal";
+  "h-9 w-full min-w-0 rounded-lg border border-black/35 bg-white px-2 text-base font-normal sm:text-sm";
 
 function toNumber(value: string) {
   if (value.trim() === "") return null;
@@ -268,7 +268,11 @@ export function MaterialTable({
       if (e.type === "mousedown" && (e.target as HTMLElement).closest("[data-chip]")) return;
       setOpen(null);
     };
-    const onResize = () => setOpen(null);
+    // iPhone scrolls/zooms the page when an input in the pop-up gets focus; don't close then.
+    const onResize = () => {
+      if (popRef.current?.contains(document.activeElement)) return;
+      setOpen(null);
+    };
     document.addEventListener("mousedown", close);
     document.addEventListener("keydown", close);
     window.addEventListener("resize", onResize);
