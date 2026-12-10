@@ -6,7 +6,7 @@ export const settingGroups = [
     key: "beverageStyle",
     values: ["Coffee", "Tea", "Cocktail", "Mocktail", "Prep Material"],
   },
-  { key: "unit", values: ["g", "ml"] },
+  { key: "unit", values: ["g", "ml", "nos"] },
   { key: "temp", values: ["Hot", "Cold", "Frozen"] },
   {
     key: "materialType",

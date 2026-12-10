@@ -352,6 +352,7 @@ export function MaterialForm({
                 >
                   <option value="ml">ml</option>
                   <option value="g">g</option>
+                  <option value="nos">nos</option>
                 </select>
               </Field>
             </div>

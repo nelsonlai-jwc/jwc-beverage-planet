@@ -84,8 +84,8 @@
       },
       "unit": {
         "label": "Unit",
-        "rule": "g dan ml sahaja; bukan teks bebas.",
-        "adminRule": "Tetap: g dan ml."
+        "rule": "g, ml dan nos sahaja; bukan teks bebas.",
+        "adminRule": "Tetap: g, ml dan nos."
       },
       "temp": {
         "label": "Suhu",
@@ -910,7 +910,7 @@
       "IMPORT_EMPTY": "Fail tidak mempunyai baris untuk diimport.",
       "NAME_TOO_LONG": "Nama melebihi 120 aksara.",
       "TYPE_UNKNOWN": "Jenis bukan salah satu jenis bahan dalam Tetapan.",
-      "UNIT_INVALID": "Unit mesti g atau ml.",
+      "UNIT_INVALID": "Unit mesti g, ml atau nos.",
       "YES_NO_INVALID": "Gunakan yes atau no.",
       "DUPLICATE_EXISTING": "Sudah wujud dalam sistem.",
       "DUPLICATE_IN_FILE": "Muncul dua kali dalam fail.",
@@ -928,7 +928,7 @@
       "title": "Import daripada CSV",
       "intro": "Tambah banyak item sekali gus. Setiap baris disemak dahulu; tiada yang disimpan sehingga semua baris betul.",
       "step1": "1. Pilih fail",
-      "materialsHint": "Gunakan templat. Lajur wajib: name, type, pack_size dan unit (g atau ml). Tulis yes dalam no_brand untuk produk tanpa jenama. Biarkan harga kosong jika tidak diketahui.",
+      "materialsHint": "Gunakan templat. Lajur wajib: name, type, pack_size dan unit (g, ml atau nos). Tulis yes dalam no_brand untuk produk tanpa jenama. Biarkan harga kosong jika tidak diketahui.",
       "packagingHint": "Gunakan templat. Lajur wajib: name. Harga adalah sekeping; biarkan kosong jika tidak diketahui.",
       "template": "Muat turun templat",
       "choose": "Pilih fail CSV",
@@ -1440,7 +1440,7 @@
         "STYLE_UNKNOWN": "Gaya \"{name}\" tidak dikenali.",
         "TEMP_UNKNOWN": "Suhu \"{name}\" tidak dikenali.",
         "PURPOSE_UNKNOWN": "Tujuan \"{name}\" tidak dikenali.",
-        "YIELD_INVALID": "Hasil mesti nombor dengan g atau ml, cth. 1000 ml.",
+        "YIELD_INVALID": "Hasil mesti nombor dengan g, ml atau nos, cth. 1000 ml.",
         "INTRO_TOO_LONG": "Pengenalan melebihi 2000 aksara.",
         "INGREDIENT_UNKNOWN": "Bahan \"{name}\" tiada dalam Bahan Mentah atau Bahan Sediaan.",
         "INGREDIENT_AMBIGUOUS": "Beberapa bahan mentah bernama \"{name}\"; tambah jenama dalam kurungan.",

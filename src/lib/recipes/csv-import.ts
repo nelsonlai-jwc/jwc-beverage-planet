@@ -24,7 +24,7 @@ export const RECIPE_IMPORT_COLUMNS: Column[] = [
 const REQUIRED = ["outlet", "product_name", "type"];
 export const MAX_IMPORT_ROWS = 200;
 
-export type Unit = "g" | "ml";
+export type Unit = "g" | "ml" | "nos";
 
 /** What the checker needs to know, prepared by the import page. */
 export type RecipeImportLookups = {
@@ -84,7 +84,7 @@ function items(cell: string) {
 
 function unitOf(text: string | undefined): Unit | null {
   const unit = (text ?? "").toLowerCase();
-  return unit === "g" || unit === "ml" ? unit : null;
+  return unit === "g" || unit === "ml" || unit === "nos" ? unit : null;
 }
 
 /** Same as the export's "A Name (Brand) 18 g": letter and quantity are optional. */
@@ -92,9 +92,9 @@ function splitIngredient(text: string, index: number) {
   let rest = text.trim();
   const letter = rest.match(/^([A-Z]{1,2})\s+(.+)$/);
   if (letter && letter[1] === letterFor(index)) rest = letter[2].trim();
-  const withQuantity = rest.match(/^(.*\S)\s+(\d+(?:\.\d+)?)\s*(g|ml)?$/i);
+  const withQuantity = rest.match(/^(.*\S)\s+(\d+(?:\.\d+)?)\s*(g|ml|nos)?$/i);
   if (withQuantity) return { whole: rest, name: withQuantity[1], quantity: withQuantity[2], unit: withQuantity[3] };
-  const noQuantity = rest.match(/^(.*\S)\s+—\s*(g|ml)?$/i);
+  const noQuantity = rest.match(/^(.*\S)\s+—\s*(g|ml|nos)?$/i);
   if (noQuantity) return { whole: rest, name: noQuantity[1], quantity: "", unit: noQuantity[2] };
   return { whole: rest, name: rest, quantity: "", unit: undefined };
 }
@@ -195,7 +195,7 @@ export function checkRecipeFile(
     let yieldQuantity: number | null = null;
     let yieldUnit: Unit | null = null;
     if (isPrep && values.yield.trim()) {
-      const match = values.yield.trim().match(/^(\d+(?:\.\d+)?)\s*(g|ml)$/i);
+      const match = values.yield.trim().match(/^(\d+(?:\.\d+)?)\s*(g|ml|nos)$/i);
       if (!match || Number(match[1]) <= 0) errors.push({ code: "YIELD_INVALID" });
       else {
         yieldQuantity = Number(match[1]);

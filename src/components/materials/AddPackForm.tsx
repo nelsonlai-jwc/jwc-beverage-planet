@@ -14,7 +14,7 @@ export function AddPackForm({ materialId }: { materialId: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [quantity, setQuantity] = useState("");
-  const [unit, setUnit] = useState<"g" | "ml">("ml");
+  const [unit, setUnit] = useState<"g" | "ml" | "nos">("ml");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
   const [freeReason, setFreeReason] = useState("");
@@ -67,11 +67,12 @@ export function AddPackForm({ materialId }: { materialId: string }) {
           <select
             id="new-pack-unit"
             value={unit}
-            onChange={(event) => setUnit(event.target.value as "g" | "ml")}
+            onChange={(event) => setUnit(event.target.value as "g" | "ml" | "nos")}
             className={inputClass}
           >
             <option value="ml">ml</option>
             <option value="g">g</option>
+            <option value="nos">nos</option>
           </select>
         </div>
       </div>

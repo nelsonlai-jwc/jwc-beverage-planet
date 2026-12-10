@@ -17,7 +17,7 @@ export type StepRow = PublicTables["recipe_steps"]["Row"];
 
 export const STYLES: BeverageStyle[] = ["COFFEE", "TEA", "COCKTAIL", "MOCKTAIL"];
 export const TEMPS: BeverageTemp[] = ["HOT", "COLD", "FROZEN"];
-export const UNITS: MeasureUnit[] = ["g", "ml"];
+export const UNITS: MeasureUnit[] = ["g", "ml", "nos"];
 export const TASTES = [
   "sour",
   "sweet",

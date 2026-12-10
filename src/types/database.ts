@@ -3873,7 +3873,7 @@ export type Database = {
       beverage_temp: "HOT" | "COLD" | "FROZEN"
       id_document_type: "NRIC" | "PASSPORT"
       invitation_status: "PENDING" | "ACCEPTED" | "EXPIRED" | "REVOKED"
-      measure_unit: "g" | "ml"
+      measure_unit: "g" | "ml" | "nos"
       menu_status: "DRAFT" | "PUBLISHED" | "UNPUBLISHED" | "ARCHIVED"
       recipe_purpose: "RND" | "OFFICIAL_RELEASE"
       record_status: "ACTIVE" | "ARCHIVED"
@@ -4025,7 +4025,7 @@ export const Constants = {
       beverage_temp: ["HOT", "COLD", "FROZEN"],
       id_document_type: ["NRIC", "PASSPORT"],
       invitation_status: ["PENDING", "ACCEPTED", "EXPIRED", "REVOKED"],
-      measure_unit: ["g", "ml"],
+      measure_unit: ["g", "ml", "nos"],
       menu_status: ["DRAFT", "PUBLISHED", "UNPUBLISHED", "ARCHIVED"],
       recipe_purpose: ["RND", "OFFICIAL_RELEASE"],
       record_status: ["ACTIVE", "ARCHIVED"],
