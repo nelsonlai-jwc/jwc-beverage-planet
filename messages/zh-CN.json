@@ -1241,7 +1241,8 @@
       "method": "制作步骤",
       "appearance": "成品外观",
       "more": "更多资料",
-      "introduction": "简介"
+      "introduction": "简介",
+      "tasteLevels": "风味等级"
     },
     "fields": {
       "outlet": "分店",

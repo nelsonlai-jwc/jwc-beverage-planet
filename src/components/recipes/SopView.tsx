@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { letterFor, splitReferences } from "@/lib/recipes/letters";
-import type { BeverageStyle, BeverageTemp, MeasureUnit, Photo, StepMedia } from "@/lib/recipes/types";
+import type { BeverageStyle, BeverageTemp, MeasureUnit, Photo, StepMedia, Taste } from "@/lib/recipes/types";
 import { StepMediaView } from "./StepMediaView";
 import { TagList } from "./ui";
 import { RecipeName } from "./RecipeName";
@@ -16,6 +16,8 @@ export type SopData = {
   appearanceNotes: string | null;
   introduction?: string | null;
   tags?: string[];
+  // Only the tastes that have a level (0 is a score), in the editor's order.
+  tastes?: { taste: Taste; level: number }[];
   ingredients: { key: string; name: string; isPrep: boolean; quantity: number | null; unit: MeasureUnit | null }[];
   steps: { key: string; instruction: string; media?: StepMedia | null }[];
   photos: Photo[];
@@ -89,6 +91,25 @@ export function SopView({ data, draft }: { data: SopData; draft?: boolean }) {
         <section className="flex flex-col gap-2">
           <h3 className="text-base font-semibold">{t("sections.introduction")}</h3>
           <p className="whitespace-pre-wrap text-sm">{data.introduction}</p>
+        </section>
+      )}
+
+      {(data.tastes ?? []).length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h3 className="text-base font-semibold">{t("sections.tasteLevels")}</h3>
+          <ul className="flex flex-col gap-2 rounded-[12px] border-[1.5px] border-black/10 bg-[#f6f7f3] p-3">
+            {(data.tastes ?? []).map(({ taste, level }) => (
+              <li key={taste} className="flex items-center gap-3 text-sm">
+                <span className="w-24 shrink-0">{t(`taste.${taste}`)}</span>
+                <span className="flex flex-1 gap-1" aria-hidden>
+                  {Array.from({ length: 10 }, (_, i) => (
+                    <span key={i} className={`h-2 flex-1 rounded-full ${i < level ? "bg-black" : "bg-black/10"}`} />
+                  ))}
+                </span>
+                <span className="w-10 shrink-0 text-right font-semibold tabular-nums">{level}/10</span>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
