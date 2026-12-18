@@ -1241,7 +1241,8 @@
       "method": "Processing Method",
       "appearance": "Appearance",
       "more": "More details",
-      "introduction": "Introduction"
+      "introduction": "Introduction",
+      "tasteLevels": "Taste levels"
     },
     "fields": {
       "outlet": "Outlet",

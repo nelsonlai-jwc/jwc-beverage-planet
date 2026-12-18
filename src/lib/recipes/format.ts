@@ -1,4 +1,4 @@
-import type { FullVersion } from "./types";
+import { TASTES, type FullVersion } from "./types";
 import type { SopData } from "@/components/recipes/SopView";
 
 // Outlets run on Malaysia time (O13), whatever the server's zone is.
@@ -23,6 +23,10 @@ export function toSopData(version: FullVersion, updatedAt?: string): SopData {
     appearanceNotes: version.appearance_notes,
     introduction: version.introduction,
     tags: version.tags ?? [],
+    tastes: TASTES.flatMap((taste) => {
+      const level = version[`taste_${taste}`];
+      return level == null ? [] : [{ taste, level }];
+    }),
     ingredients: version.ingredients.map((i) => ({
       key: i.id,
       name: i.name,

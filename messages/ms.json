@@ -1241,7 +1241,8 @@
       "method": "Kaedah Penyediaan",
       "appearance": "Rupa",
       "more": "Butiran lanjut",
-      "introduction": "Pengenalan"
+      "introduction": "Pengenalan",
+      "tasteLevels": "Tahap rasa"
     },
     "fields": {
       "outlet": "Cawangan",
