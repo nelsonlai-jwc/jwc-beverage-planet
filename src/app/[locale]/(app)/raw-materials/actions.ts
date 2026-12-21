@@ -569,11 +569,15 @@ export async function review(
 export async function importItems(
   kind: "materials" | "packaging",
   rows: Record<string, unknown>[],
-  approve: boolean,
+  mode: "draft" | "submit" | "approve",
 ): Promise<ActionResult & { count?: number }> {
   if (rows.length === 0) return { ok: false, error: "IMPORT_EMPTY" };
   const supabase = await createClient();
-  const args = { p_rows: rows as Database["public"]["Tables"]["change_requests"]["Row"]["changes"], p_approve: approve };
+  const args = {
+    p_rows: rows as Database["public"]["Tables"]["change_requests"]["Row"]["changes"],
+    p_approve: mode === "approve",
+    p_submit: mode === "submit",
+  };
   const { data, error } =
     kind === "materials"
       ? await supabase.rpc("import_materials", args)
