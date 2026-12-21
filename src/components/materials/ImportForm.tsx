@@ -6,16 +6,25 @@ import { useMemo, useState, useTransition } from "react";
 import { importItems } from "@/app/[locale]/(app)/raw-materials/actions";
 import { useRouter } from "@/i18n/navigation";
 import {
-  checkMaterialFile,
-  checkPackagingFile,
+  checkMaterialRows,
+  checkPackagingRows,
+  header,
+  MATERIAL_COLUMNS,
+  PACKAGING_COLUMNS,
+  readImportFile,
   type CheckedRow,
+  type ImportEntry,
   type ImportKind,
 } from "@/lib/materials/csv";
-import { cardClass, errorClass, primaryButtonClass, secondaryButtonClass } from "./ui";
+import { cardClass, errorClass, inputClass, primaryButtonClass, secondaryButtonClass } from "./ui";
 
-type Checked = { missingColumns: string[]; rows: CheckedRow<object>[] };
+type Mode = "draft" | "submit" | "approve";
 
-/** Upload a CSV, check every row, then import all rows at once. */
+/**
+ * Upload a CSV and check every row. Rows with problems can be fixed on the page;
+ * the ticked rows are saved as drafts, submitted for approval or (Admin) approved,
+ * and the rest stay on the page for another round.
+ */
 export function ImportForm({
   kind,
   locale,
@@ -34,45 +43,93 @@ export function ImportForm({
   const router = useRouter();
   const existing = useMemo(() => new Set(existingKeys), [existingKeys]);
   const [fileName, setFileName] = useState<string | null>(null);
-  const [checked, setChecked] = useState<Checked | null>(null);
-  const [approve, setApprove] = useState(false);
+  const [missingColumns, setMissingColumns] = useState<string[]>([]);
+  const [entries, setEntries] = useState<ImportEntry[] | null>(null);
+  const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [fixing, setFixing] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const [running, setRunning] = useState<Mode | null>(null);
+
+  const columns = kind === "materials" ? MATERIAL_COLUMNS : PACKAGING_COLUMNS;
+  const check = (list: ImportEntry[]): CheckedRow<object>[] =>
+    kind === "materials" ? checkMaterialRows(list, types, existing) : checkPackagingRows(list, existing);
+
+  const rows = useMemo(
+    () => (entries ? check(entries) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [entries, existing, types, kind],
+  );
+  const okLines = new Set(rows.filter((row) => row.errors.length === 0).map((row) => row.line));
+  const bad = rows.filter((row) => row.errors.length > 0);
+  const chosen = rows.filter((row) => row.errors.length === 0 && selected.has(row.line));
 
   async function read(files: FileList | null) {
     const file = files?.[0];
     setError(null);
-    setChecked(null);
+    setEntries(null);
+    setFixing(null);
+    setMissingColumns([]);
     if (!file) return;
     setFileName(file.name);
-    const text = await file.text();
-    setChecked(kind === "materials" ? checkMaterialFile(text, types, existing) : checkPackagingFile(text, existing));
+    const result = readImportFile(await file.text(), kind);
+    setMissingColumns(result.missingColumns);
+    setEntries(result.entries);
+    setSelected(new Set(check(result.entries).filter((row) => row.errors.length === 0).map((row) => row.line)));
   }
 
-  const rows = checked?.rows ?? [];
-  const bad = rows.filter((row) => row.errors.length > 0);
-  const ready = checked && checked.missingColumns.length === 0 && rows.length > 0 && bad.length === 0;
+  function toggle(line: number) {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (next.has(line)) next.delete(line);
+      else next.add(line);
+      return next;
+    });
+  }
 
-  function submit() {
-    if (!ready) return;
+  function edit(line: number, key: string, value: string) {
+    setEntries((current) =>
+      (current ?? []).map((entry) => (entry.line === line ? { ...entry, values: { ...entry.values, [key]: value } } : entry)),
+    );
+  }
+
+  function doneFixing(line: number) {
+    setFixing(null);
+    if (okLines.has(line)) setSelected((current) => new Set(current).add(line));
+  }
+
+  function run(mode: Mode) {
+    if (chosen.length === 0) return;
     setError(null);
+    setRunning(mode);
     startTransition(async () => {
       const result = await importItems(
         kind,
-        rows.map((row) => row.row as Record<string, unknown>),
-        isAdmin && approve,
+        chosen.map((row) => row.row as Record<string, unknown>),
+        mode,
       );
+      setRunning(null);
       if (!result.ok) {
         setError(te.has(result.error) ? te(result.error) : te("UNKNOWN"));
         return;
       }
-      toast("imported");
-      router.push(kind === "packaging" ? "/raw-materials?tab=packaging" : "/raw-materials");
+      toast(mode === "submit" ? "submitted" : mode === "approve" ? "approved" : "imported");
+      const done = new Set(chosen.map((row) => row.line));
+      const left = (entries ?? []).filter((entry) => !done.has(entry.line));
+      if (left.length === 0) {
+        router.push(kind === "packaging" ? "/raw-materials?tab=packaging" : "/raw-materials");
+        router.refresh();
+        return;
+      }
+      setEntries(left);
+      setSelected(new Set());
+      setFixing(null);
       router.refresh();
     });
   }
 
   const nameOf = (row: CheckedRow<object>) => row.values.name || "—";
+  const ready = entries !== null && missingColumns.length === 0 && rows.length > 0;
 
   return (
     <div className="flex flex-col gap-6">
@@ -101,14 +158,14 @@ export function ImportForm({
         {fileName && <p className="text-sm">{fileName}</p>}
       </section>
 
-      {checked && (
+      {entries !== null && (
         <section className={cardClass} aria-labelledby="import-check">
           <h2 id="import-check" className="text-base font-semibold">
             {t("step2")}
           </h2>
-          {checked.missingColumns.length > 0 ? (
+          {missingColumns.length > 0 ? (
             <p role="alert" className={errorClass}>
-              {t("missingColumns", { columns: checked.missingColumns.join(", ") })}
+              {t("missingColumns", { columns: missingColumns.join(", ") })}
             </p>
           ) : rows.length === 0 ? (
             <p role="alert" className={errorClass}>
@@ -121,24 +178,92 @@ export function ImportForm({
                   ? t("allGood", { count: rows.length })
                   : t("someBad", { count: rows.length, bad: bad.length })}
               </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm text-[#3d3f3a]">{t("selectedCount", { count: chosen.length })}</span>
+                <button type="button" className={secondaryButtonClass} onClick={() => setSelected(new Set(okLines))}>
+                  {t("selectAllOk", { count: okLines.size })}
+                </button>
+                <button type="button" className={secondaryButtonClass} onClick={() => setSelected(new Set())}>
+                  {t("selectNone")}
+                </button>
+              </div>
               <ul className="flex flex-col divide-y divide-black/10">
-                {rows.map((row) => (
-                  <li key={row.line} className="flex flex-col gap-1 py-2 text-sm sm:flex-row sm:items-start sm:gap-4">
-                    <span className="w-16 shrink-0 text-[#3d3f3a]">{t("line", { line: row.line })}</span>
-                    <span className="min-w-0 flex-1 font-semibold break-words">
-                      {nameOf(row)}
-                      {row.values.brand && <span className="font-normal text-[#3d3f3a]"> · {row.values.brand}</span>}
-                    </span>
-                    {row.errors.length === 0 ? (
-                      <span className="text-[#3d3f3a]">{t("ok")}</span>
-                    ) : (
-                      <span className="text-[#c4161c]">
-                        {row.errors.map((code) => te.has(code) ? te(code) : code).join(" ")}
-                      </span>
-                    )}
-                  </li>
-                ))}
+                {rows.map((row) => {
+                  const ok = row.errors.length === 0;
+                  const open = fixing === row.line;
+                  return (
+                    <li key={row.line} className="flex flex-col gap-2 py-2 text-sm">
+                      <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-4">
+                        <label className="flex shrink-0 items-center gap-2 sm:w-24">
+                          <input
+                            type="checkbox"
+                            className="size-5 accent-black"
+                            checked={ok && selected.has(row.line)}
+                            disabled={!ok}
+                            onChange={() => toggle(row.line)}
+                            aria-label={t("line", { line: row.line })}
+                          />
+                          <span className="text-[#3d3f3a]">{t("line", { line: row.line })}</span>
+                        </label>
+                        <span className="min-w-0 flex-1 font-semibold break-words">
+                          {nameOf(row)}
+                          {row.values.brand && <span className="font-normal text-[#3d3f3a]"> · {row.values.brand}</span>}
+                        </span>
+                        <span className="flex items-start gap-2 sm:justify-end">
+                          {ok ? (
+                            <span className="text-[#3d3f3a]">{t("ok")}</span>
+                          ) : (
+                            <span className="text-[#c4161c]">
+                              {row.errors.map((code) => (te.has(code) ? te(code) : code)).join(" ")}
+                            </span>
+                          )}
+                          {(!ok || open) && (
+                            <button
+                              type="button"
+                              className={`${secondaryButtonClass} h-8 shrink-0 px-3`}
+                              aria-expanded={open}
+                              onClick={() => (open ? doneFixing(row.line) : setFixing(row.line))}
+                            >
+                              {open ? t("fixDone") : t("fix")}
+                            </button>
+                          )}
+                        </span>
+                      </div>
+                      {open && (
+                        <div className="grid gap-3 rounded-xl bg-[#f3f4f0] p-3 sm:grid-cols-2 lg:grid-cols-3">
+                          {columns.map((column) => {
+                            const id = `fix-${row.line}-${column.key}`;
+                            return (
+                              <div key={column.key} className="flex min-w-0 flex-col gap-1">
+                                <label htmlFor={id} className="text-xs font-semibold">
+                                  {header(column)}
+                                </label>
+                                <input
+                                  id={id}
+                                  className={inputClass}
+                                  value={row.values[column.key] ?? ""}
+                                  list={column.key === "type" ? "import-types" : column.key === "unit" ? "import-units" : undefined}
+                                  onChange={(event) => edit(row.line, column.key, event.target.value)}
+                                />
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
+              <datalist id="import-types">
+                {types.map((type) => (
+                  <option key={type.id} value={type.name} />
+                ))}
+              </datalist>
+              <datalist id="import-units">
+                <option value="g" />
+                <option value="ml" />
+                <option value="nos" />
+              </datalist>
             </>
           )}
         </section>
@@ -149,27 +274,40 @@ export function ImportForm({
           <h2 id="import-go" className="text-base font-semibold">
             {t("step3")}
           </h2>
-          {isAdmin ? (
-            <label className="flex min-h-11 items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={approve}
-                onChange={(event) => setApprove(event.target.checked)}
-                className="size-5 accent-black"
-              />
-              {t("approveNow")}
-            </label>
-          ) : (
-            <p className="text-sm text-[#3d3f3a]">{t("asDrafts")}</p>
-          )}
+          <p className="text-sm text-[#3d3f3a]">{bad.length > 0 ? t("leftOnPage") : t("chooseAction")}</p>
           {error && (
             <p role="alert" className={errorClass}>
               {error}
             </p>
           )}
-          <button type="button" disabled={pending} onClick={submit} className={`${primaryButtonClass} self-start`}>
-            {pending ? t("importing") : t("submit", { count: rows.length })}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={pending || chosen.length === 0}
+              onClick={() => run("draft")}
+              className={secondaryButtonClass}
+            >
+              {running === "draft" ? t("importing") : t("saveDrafts", { count: chosen.length })}
+            </button>
+            <button
+              type="button"
+              disabled={pending || chosen.length === 0}
+              onClick={() => run("submit")}
+              className={primaryButtonClass}
+            >
+              {running === "submit" ? t("importing") : t("submitForApproval", { count: chosen.length })}
+            </button>
+            {isAdmin && (
+              <button
+                type="button"
+                disabled={pending || chosen.length === 0}
+                onClick={() => run("approve")}
+                className={secondaryButtonClass}
+              >
+                {running === "approve" ? t("importing") : t("approveNowButton", { count: chosen.length })}
+              </button>
+            )}
+          </div>
         </section>
       )}
     </div>

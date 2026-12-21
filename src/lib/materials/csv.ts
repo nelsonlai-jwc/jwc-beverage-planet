@@ -176,16 +176,12 @@ function checkPrice(values: Record<string, string>, errors: string[]) {
   return Number(price);
 }
 
-/**
- * Reads the file and checks every row against the same rules as the forms and the
- * database, so the import itself only fails on a change made in the meantime.
- */
-export function checkMaterialFile(
-  text: string,
+export function checkMaterialRows(
+  entries: ImportEntry[],
   types: { id: string; name: string }[],
   existingKeys: Set<string>,
-): { missingColumns: string[]; rows: CheckedRow<MaterialRow>[] } {
-  return checkFile(text, MATERIAL_COLUMNS, ["name", "type", "pack_size", "unit"], (values, errors) => {
+): CheckedRow<MaterialRow>[] {
+  return checkEntries(entries, (values, errors) => {
     if (blank(values.name)) errors.push("NAME_REQUIRED");
     else if (values.name.trim().length > 120) errors.push("NAME_TOO_LONG");
     const noBrand = YES.includes(values.no_brand.trim().toLowerCase());
@@ -243,11 +239,11 @@ export function checkMaterialFile(
   }, existingKeys);
 }
 
-export function checkPackagingFile(
-  text: string,
+export function checkPackagingRows(
+  entries: ImportEntry[],
   existingKeys: Set<string>,
-): { missingColumns: string[]; rows: CheckedRow<PackagingRow>[] } {
-  return checkFile(text, PACKAGING_COLUMNS, ["name"], (values, errors) => {
+): CheckedRow<PackagingRow>[] {
+  return checkEntries(entries, (values, errors) => {
     if (blank(values.name)) errors.push("NAME_REQUIRED");
     else if (values.name.trim().length > 120) errors.push("NAME_TOO_LONG");
     const price = checkPrice(values, errors);
@@ -262,32 +258,50 @@ export function checkPackagingFile(
   }, existingKeys);
 }
 
-function checkFile<T>(
+export type ImportEntry = { line: number; values: Record<string, string> };
+
+/** Reads the file into one entry per non-blank row, keyed by column. */
+export function readImportFile(
   text: string,
-  columns: Column[],
-  required: string[],
-  check: (values: Record<string, string>, errors: string[]) => { row: T; key: string },
-  existingKeys: Set<string>,
-) {
+  kind: ImportKind,
+): { missingColumns: string[]; entries: ImportEntry[] } {
+  const columns = kind === "materials" ? MATERIAL_COLUMNS : PACKAGING_COLUMNS;
+  const required = kind === "materials" ? ["name", "type", "pack_size", "unit"] : ["name"];
   const [headerRow = [], ...body] = parseCsv(text);
   const index = columnIndex(headerRow, columns);
   const missingColumns = required.filter((key) => !index.has(key)).map((key) => {
     const column = columns.find((c) => c.key === key)!;
     return header(column);
   });
-  if (missingColumns.length) return { missingColumns, rows: [] };
-
-  const seen = new Set<string>();
-  const rows: CheckedRow<T>[] = [];
+  if (missingColumns.length) return { missingColumns, entries: [] };
+  const entries: ImportEntry[] = [];
   body.forEach((cells, i) => {
     if (cells.every((value) => value.trim() === "")) return;
-    const values = Object.fromEntries(columns.map((c) => [c.key, cells[index.get(c.key) ?? -1] ?? ""]));
+    entries.push({
+      line: i + 2,
+      values: Object.fromEntries(columns.map((c) => [c.key, cells[index.get(c.key) ?? -1] ?? ""])),
+    });
+  });
+  return { missingColumns, entries };
+}
+
+/**
+ * Checks every row against the same rules as the forms and the database, so the
+ * import itself only fails on a change made in the meantime. Runs again after the
+ * user fixes a row on the import page.
+ */
+function checkEntries<T>(
+  entries: ImportEntry[],
+  check: (values: Record<string, string>, errors: string[]) => { row: T; key: string },
+  existingKeys: Set<string>,
+) {
+  const seen = new Set<string>();
+  return entries.map(({ line, values }): CheckedRow<T> => {
     const errors: string[] = [];
     const { row, key } = check(values, errors);
     if (existingKeys.has(key)) errors.push("DUPLICATE_EXISTING");
     else if (seen.has(key)) errors.push("DUPLICATE_IN_FILE");
     seen.add(key);
-    rows.push({ line: i + 2, values, row: errors.length ? null : row, errors });
+    return { line, values, row: errors.length ? null : row, errors };
   });
-  return { missingColumns, rows };
 }

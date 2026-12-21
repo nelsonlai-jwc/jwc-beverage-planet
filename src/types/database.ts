@@ -3686,8 +3686,12 @@ export type Database = {
       exam_attempt_detail: { Args: { p_attempt_id: string }; Returns: Json }
       delete_material_draft: { Args: { p_material_id: string }; Returns: undefined }
       delete_packaging_draft: { Args: { p_item_id: string }; Returns: undefined }
-      import_materials: { Args: { p_approve?: boolean; p_rows: Json }; Returns: number }
-      import_packaging_items: { Args: { p_approve?: boolean; p_rows: Json }; Returns: number }
+      import_materials:
+        | { Args: { p_approve?: boolean; p_rows: Json }; Returns: number }
+        | { Args: { p_approve: boolean; p_rows: Json; p_submit: boolean }; Returns: number }
+      import_packaging_items:
+        | { Args: { p_approve?: boolean; p_rows: Json }; Returns: number }
+        | { Args: { p_approve: boolean; p_rows: Json; p_submit: boolean }; Returns: number }
       item_change_log: {
         Args: { p_entity_id: string; p_entity_type: string }
         Returns: {
