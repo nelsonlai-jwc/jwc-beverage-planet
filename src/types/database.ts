@@ -3408,6 +3408,7 @@ export type Database = {
           subject_type: string
           title: string | null
           token: string
+          report_token: string | null
           updated_at: string
         }
         Insert: {
@@ -3429,6 +3430,7 @@ export type Database = {
           subject_type: string
           title?: string | null
           token?: string
+          report_token?: string | null
           updated_at?: string
         }
         Update: {
@@ -3450,6 +3452,7 @@ export type Database = {
           subject_type?: string
           title?: string | null
           token?: string
+          report_token?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -3672,6 +3675,8 @@ export type Database = {
       }
       delete_invitations: { Args: { p_email: string }; Returns: number }
       delete_survey: { Args: { p_survey_id: string }; Returns: undefined }
+      share_survey_report: { Args: { p_survey_id: string }; Returns: string }
+      get_survey_report: { Args: { p_token: string }; Returns: Json }
       publish_exam: { Args: { p_exam_id: string }; Returns: undefined }
       delete_exam: { Args: { p_exam_id: string }; Returns: undefined }
       grant_exam_retake: { Args: { p_exam_id: string; p_user_id: string }; Returns: undefined }

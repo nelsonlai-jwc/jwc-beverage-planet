@@ -16,7 +16,7 @@ export default async function SurveyResultsPage({ params }: { params: Promise<{ 
   const supabase = await createClient();
 
   const { data: survey } = /^[0-9a-f-]{36}$/.test(id)
-    ? await supabase.from("surveys").select(SURVEY_COLUMNS).eq("id", id).maybeSingle()
+    ? await supabase.from("surveys").select(`${SURVEY_COLUMNS}, report_token`).eq("id", id).maybeSingle()
     : { data: null };
   if (!survey || !canManageSurvey(user, survey)) {
     return <p className="rounded-[20px] bg-white p-6 text-sm">{t("notFound")}</p>;

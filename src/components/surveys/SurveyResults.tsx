@@ -19,12 +19,8 @@ import {
 import { toast } from "@/components/ui/toast";
 import { Link, useRouter } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
-import {
-  CRITERIA,
-  MILK_AMOUNTS,
-  isMilk,
-  type SurveyDrink,
-} from "@/lib/tasting/scale";
+import { DrinkSummary } from "@/components/surveys/SurveyReport";
+import { CRITERIA, type SurveyDrink } from "@/lib/tasting/scale";
 
 export type SurveyResponse = {
   id: string;
@@ -45,12 +41,8 @@ type Survey = {
   closes_at: string;
   closed_at: string | null;
   max_responses: number;
+  report_token: string | null;
 };
-
-const avg = (values: number[]) =>
-  values.length
-    ? (values.reduce((a, b) => a + b, 0) / values.length).toFixed(1)
-    : "—";
 
 export function SurveyResults({
   survey,
@@ -83,6 +75,10 @@ export function SurveyResults({
   const isPublic = survey.audience === "PUBLIC";
   // Shared links open in English; the page has a language switch.
   const url = isPublic && origin ? `${origin}/en/taste/${survey.token}` : null;
+  // Report link of a Custom survey: opens without signing in, in English first.
+  const [reportToken, setReportToken] = useState(survey.report_token);
+  const reportUrl =
+    reportToken && origin ? `${origin}/en/survey-report/${reportToken}` : null;
   useEffect(() => {
     if (!url) return;
     QRCode.toString(url, {
@@ -152,6 +148,25 @@ export function SurveyResults({
     toast("deleted");
     router.push("/surveys");
     router.refresh();
+  }
+  async function shareReport() {
+    let link = reportUrl;
+    if (!link) {
+      setBusy(true);
+      setError(null);
+      const { data, error: shareError } = await createClient().rpc(
+        "share_survey_report",
+        { p_survey_id: survey.id },
+      );
+      setBusy(false);
+      if (shareError || !data) {
+        setError(t("saveFailed"));
+        return;
+      }
+      setReportToken(data);
+      link = `${window.location.origin}/en/survey-report/${data}`;
+    }
+    navigator.clipboard?.writeText(link).then(() => toast("saved"));
   }
   const toggleHidden = (r: SurveyResponse) =>
     save(() =>
@@ -339,65 +354,41 @@ export function SurveyResults({
         </div>
       )}
 
-      {info.drinks.map((drink: SurveyDrink) => {
-        const rows = shown.filter((r) => r.drink === drink);
-        const criteria = CRITERIA[drink];
-        const counts = new Map<string, number>();
-        rows.forEach((r) =>
-          r.flavor_tags.forEach((tag) =>
-            counts.set(tag, (counts.get(tag) ?? 0) + 1),
-          ),
-        );
-        const top = [...counts].sort((a, b) => b[1] - a[1]);
-        return (
-          <div key={drink} className={`${cardClass} flex flex-col gap-2`}>
-            <p className="text-sm font-semibold">
-              {d(`drink.${drink}`)} · {t("answers", { count: rows.length })}
-            </p>
-            {rows.length > 0 && (
-              <>
-                <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm sm:grid-cols-4">
-                  {criteria.map((c) => (
-                    <div key={c}>
-                      <dt className={mutedText}>{d(`criteria.${c}`)}</dt>
-                      <dd className="font-semibold">
-                        {avg(rows.map((r) => Number(r.scores[c])))}
-                      </dd>
-                    </div>
-                  ))}
-                  <div>
-                    <dt className={mutedText}>{t("average")}</dt>
-                    <dd className="font-semibold">
-                      {avg(
-                        rows.flatMap((r) =>
-                          criteria.map((c) => Number(r.scores[c])),
-                        ),
-                      )}
-                    </dd>
-                  </div>
-                </dl>
-                {isMilk(drink) && (
-                  <p className="text-sm">
-                    <span className={mutedText}>{d("milkAmount")}: </span>
-                    {MILK_AMOUNTS.map(
-                      (m) =>
-                        `${d(`milk.${m}`)} ${rows.filter((r) => r.milk_amount === m).length}`,
-                    ).join(" · ")}
-                  </p>
-                )}
-                {top.length > 0 && (
-                  <p className="text-sm">
-                    <span className={mutedText}>{t("flavours")}: </span>
-                    {top
-                      .map(([tag, n]) => `${d(`tags.${tag}`)} ${n}`)
-                      .join(" · ")}
-                  </p>
-                )}
-              </>
+      {info.title && (
+        <div className={`${cardClass} flex flex-col gap-2`}>
+          <p className="text-sm font-semibold">{t("reportTitle")}</p>
+          <p className={mutedText}>{t("reportHint")}</p>
+          {reportUrl && <p className="break-all text-[13px]">{reportUrl}</p>}
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={busy}
+              className={smallButton}
+              onClick={shareReport}
+            >
+              {reportUrl ? t("copyReportLink") : t("shareReport")}
+            </button>
+            {reportUrl && (
+              <a
+                href={reportUrl}
+                target="_blank"
+                rel="noreferrer"
+                className={smallButton}
+              >
+                {t("openReport")}
+              </a>
             )}
           </div>
-        );
-      })}
+        </div>
+      )}
+
+      {info.drinks.map((drink: SurveyDrink) => (
+        <DrinkSummary
+          key={drink}
+          drink={drink}
+          rows={shown.filter((r) => r.drink === drink)}
+        />
+      ))}
 
       <div className={`${cardClass} flex flex-col gap-2`}>
         <p className="text-sm font-semibold">{t("allAnswers")}</p>
