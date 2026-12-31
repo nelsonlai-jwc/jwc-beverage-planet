@@ -1132,6 +1132,49 @@
       "markUnavailable": "设为不可用",
       "markAvailable": "设为可用",
       "note": "不可用：不会出现在配方原料选单和校准咖啡豆选单中。已使用它的配方不受影响。"
+    },
+    "returnPresets": {
+      "naming": "名称不符合命名规则：每个字首字母大写，只有品牌字可以全大写。",
+      "duplicate": "和现有原料重复，请使用现有的原料。",
+      "wrongType": "原料类型选错。",
+      "packSize": "包装份量或单位不对。",
+      "price": "价格看起来不对，请检查。",
+      "brand": "品牌或“无品牌”填错。",
+      "priceJump": "价格变动太大，请确认价格是否正确。",
+      "freeReason": "免费项目（价格 0）没有填原因。",
+      "missingInfo": "缺少照片或说明。"
+    },
+    "aiReview": {
+      "run": "AI 审核",
+      "again": "重新 AI 审核",
+      "running": "AI 审核中…",
+      "failed": "AI 审核失败，请稍后再试。",
+      "verdict": {
+        "APPROVE": "建议批准",
+        "CHECK": "请检查",
+        "RETURN": "建议退回"
+      }
+    },
+    "bulk": {
+      "select": "选择",
+      "selectAll": "全选（{count}）",
+      "barLabel": "已选的申请",
+      "selected": "已选 {count} 项",
+      "working": "处理中 {done}/{total}…",
+      "cancel": "取消",
+      "back": "返回",
+      "aiReview": "AI 审核",
+      "aiProgress": "AI 审核中 {done}/{total}",
+      "approveTitle": "批准 {count} 项申请",
+      "approveNote": "每项都和卡片上的“批准”按钮一样处理。新价格会立即计入饮品成本。",
+      "approveConfirm": "批准 {count} 项",
+      "returnTitle": "退回 {count} 项申请",
+      "returnNote": "每项各自带原因退回给申请人。AI 审核的原因已预先填好，可以修改。",
+      "returnReasonsRequired": "还有 {count} 项没有填原因，请每项都填写后再退回。",
+      "returnConfirm": "退回 {count} 项",
+      "resultApproved": "已批准：{count}",
+      "resultReturned": "已退回：{count}",
+      "resultSkipped": "已跳过：{count}"
     }
   },
   "Recipes": {

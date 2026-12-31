@@ -1132,6 +1132,49 @@
       "markUnavailable": "Tetapkan Tidak tersedia",
       "markAvailable": "Tetapkan Tersedia",
       "note": "Tidak tersedia: tidak ditawarkan dalam senarai bahan resipi atau senarai biji kalibrasi. Resipi yang sudah menggunakannya tidak terjejas."
+    },
+    "returnPresets": {
+      "naming": "Nama tidak ikut peraturan penamaan: huruf besar di awal setiap perkataan, hanya perkataan jenama boleh huruf besar semua.",
+      "duplicate": "Sama dengan bahan sedia ada. Gunakan yang sedia ada.",
+      "wrongType": "Jenis bahan salah.",
+      "packSize": "Saiz pek atau unit salah.",
+      "price": "Harga nampak salah. Sila semak.",
+      "brand": "Jenama atau Tiada jenama salah.",
+      "priceJump": "Perubahan harga terlalu besar. Sila sahkan harga betul.",
+      "freeReason": "Barang percuma (harga 0) tiada sebab.",
+      "missingInfo": "Gambar atau butiran tiada."
+    },
+    "aiReview": {
+      "run": "Semakan AI",
+      "again": "Semak semula dengan AI",
+      "running": "AI sedang menyemak…",
+      "failed": "Semakan AI gagal. Sila cuba lagi nanti.",
+      "verdict": {
+        "APPROVE": "Cadang lulus",
+        "CHECK": "Sila semak",
+        "RETURN": "Cadang pulang"
+      }
+    },
+    "bulk": {
+      "select": "Pilih",
+      "selectAll": "Pilih semua ({count})",
+      "barLabel": "Permohonan dipilih",
+      "selected": "{count} dipilih",
+      "working": "Sedang diproses {done}/{total}…",
+      "cancel": "Batal",
+      "back": "Kembali",
+      "aiReview": "Semakan AI",
+      "aiProgress": "AI menyemak {done}/{total}",
+      "approveTitle": "Luluskan {count} permohonan",
+      "approveNote": "Setiap permohonan diluluskan sama seperti butang Lulus pada kadnya. Harga baharu dikira dalam kos minuman serta-merta.",
+      "approveConfirm": "Luluskan {count}",
+      "returnTitle": "Pulangkan {count} permohonan",
+      "returnNote": "Setiap permohonan dipulangkan kepada pemohon dengan sebabnya sendiri. Sebab daripada semakan AI sudah diisi dan boleh diubah.",
+      "returnReasonsRequired": "{count, plural, other {# permohonan belum ada sebab.}} Tulis sebab untuk setiap satu sebelum memulangkan.",
+      "returnConfirm": "Pulangkan {count}",
+      "resultApproved": "Diluluskan: {count}",
+      "resultReturned": "Dipulangkan: {count}",
+      "resultSkipped": "Dilangkau: {count}"
     }
   },
   "Recipes": {
