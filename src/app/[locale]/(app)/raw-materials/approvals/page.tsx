@@ -1,8 +1,8 @@
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { PriceComparison } from "@/components/materials/PriceComparison";
 import { ChangeTable, describeChanges } from "@/components/materials/ItemSections";
-import { ReviewActions } from "@/components/materials/ReviewActions";
-import { SectionTabs, cardClass } from "@/components/materials/ui";
+import { ApprovalList, type ApprovalCard } from "@/components/materials/ApprovalList";
+import { SectionTabs } from "@/components/materials/ui";
 import { Link } from "@/i18n/navigation";
 import { divide, formatMoney, formatUnitCost } from "@/lib/materials/decimal";
 import { getViewer } from "@/lib/materials/viewer";
@@ -170,6 +170,201 @@ export default async function ApprovalsPage({
     packagingPriceRows.length +
     requestRows.length;
 
+  const kinds = {
+    material: t("approvalKinds.material"),
+    pack: t("approvalKinds.pack"),
+    price: t("approvalKinds.price"),
+    packaging: t("approvalKinds.packaging"),
+    packagingPrice: t("approvalKinds.packagingPrice"),
+  };
+  const cards: ApprovalCard[] = [
+    ...(materials.data ?? []).map((material) => {
+      const pack = material.material_packs.find((p) => p.status === "PENDING");
+      const price = pack?.material_price_versions.find((p) => p.status === "PENDING");
+      return {
+        kind: "material" as const,
+        id: material.id,
+        name: material.name,
+        label: kinds.material,
+        body: (
+          <>
+            <Header
+              kind={kinds.material}
+              title={material.name}
+              subtitle={material.no_brand ? t("noBrand") : (material.brand ?? "")}
+              href={`/raw-materials/${material.id}`}
+              requester={requestedBy(material.created_by)}
+              requestedAt={requestedAt(material.updated_at)}
+            />
+            <dl className="grid grid-cols-3 gap-2 text-sm">
+              <Item label={t("form.type")} value={material.material_types?.name} />
+              <Item label={t("form.pack")} value={pack ? `${pack.pack_quantity} ${pack.unit}` : null} />
+              <Item label={t("form.price")} value={price ? `RM${formatMoney(price.price)}` : t("noApprovedCost")} />
+            </dl>
+            {pack && price && (
+              <p className="text-sm">
+                {t("unitCost")}:{" "}
+                <span className="font-semibold tabular-nums">
+                  {unitCostText(price.price, pack.pack_quantity, pack.unit)}
+                </span>
+              </p>
+            )}
+            {price?.free_reason && (
+              <p className="text-[13px] text-[#3d3f3a]">
+                {t("form.freeReason")}: {price.free_reason}
+              </p>
+            )}
+          </>
+        ),
+      };
+    }),
+    ...(packs.data ?? []).map((pack) => {
+      const price = pack.material_price_versions.find((p) => p.status === "PENDING");
+      return {
+        kind: "pack" as const,
+        id: pack.id,
+        name: pack.materials.name,
+        label: kinds.pack,
+        body: (
+          <>
+            <Header
+              kind={kinds.pack}
+              title={pack.materials.name}
+              subtitle={pack.materials.brand ?? ""}
+              href={`/raw-materials/${pack.materials.id}`}
+              requester={requestedBy(pack.created_by)}
+              requestedAt={requestedAt(pack.updated_at)}
+            />
+            <dl className="grid grid-cols-3 gap-2 text-sm">
+              <Item label={t("form.pack")} value={`${pack.pack_quantity} ${pack.unit}`} />
+              <Item label={t("form.price")} value={price ? `RM${formatMoney(price.price)}` : null} />
+              <Item label={t("unitCost")} value={unitCostText(price?.price, pack.pack_quantity, pack.unit)} />
+            </dl>
+          </>
+        ),
+      };
+    }),
+    ...priceRows.map((row) => ({
+      kind: "price" as const,
+      id: row.id,
+      name: row.pack.materials.name,
+      label: kinds.price,
+      body: (
+        <>
+          <Header
+            kind={kinds.price}
+            title={row.pack.materials.name}
+            subtitle={`${row.pack.materials.brand ?? ""} · ${row.pack.pack_quantity} ${row.pack.unit}`}
+            href={`/raw-materials/${row.pack.materials.id}`}
+            requester={requestedBy(row.created_by)}
+            requestedAt={requestedAt(row.updated_at)}
+          />
+          {row.pack_quantity !== null &&
+            row.unit !== null &&
+            (row.pack_quantity !== row.pack.pack_quantity || row.unit !== row.pack.unit) && (
+              <p className="text-sm font-semibold">
+                {t("priceChange.sizeChange", {
+                  old: `${row.pack.pack_quantity} ${row.pack.unit}`,
+                  new: `${row.pack_quantity} ${row.unit}`,
+                })}
+              </p>
+            )}
+          <PriceComparison
+            oldPrice={row.current}
+            newPrice={row.price}
+            unit={row.unit ?? row.pack.unit}
+            quantity={row.pack_quantity ?? row.pack.pack_quantity}
+            labels={labels}
+          />
+          <p className="text-[13px] text-[#3d3f3a]">{t("priceChange.affected", { count: row.affected })}</p>
+          {row.unit !== null &&
+            row.unit !== row.pack.unit &&
+            row.pack.materials.cost_pack_id === row.pack.id &&
+            row.affected > 0 && (
+              <p role="status" className="text-sm font-semibold text-[#c4161c]">
+                {t("priceChange.unitWarning", { count: row.affected, old: row.pack.unit, new: row.unit })}
+              </p>
+            )}
+        </>
+      ),
+    })),
+    ...(packagingItems.data ?? []).map((item) => {
+      const price = item.packaging_prices.find((p) => p.status === "PENDING");
+      return {
+        kind: "packaging" as const,
+        id: item.id,
+        name: item.name,
+        label: kinds.packaging,
+        body: (
+          <>
+            <Header
+              kind={kinds.packaging}
+              title={item.name}
+              subtitle={item.brand ?? ""}
+              href={`/raw-materials/packaging/${item.id}`}
+              requester={requestedBy(item.created_by)}
+              requestedAt={requestedAt(item.updated_at)}
+            />
+            <dl className="grid grid-cols-2 gap-2 text-sm">
+              <Item
+                label={t("packaging.pricePerPiece")}
+                value={price ? `RM${formatMoney(price.price_per_piece)}` : t("noApprovedCost")}
+              />
+              <Item label={t("form.freeReason")} value={price?.free_reason} />
+            </dl>
+          </>
+        ),
+      };
+    }),
+    ...packagingPriceRows.map((row) => ({
+      kind: "packagingPrice" as const,
+      id: row.id,
+      name: row.item.name,
+      label: kinds.packagingPrice,
+      body: (
+        <>
+          <Header
+            kind={kinds.packagingPrice}
+            title={row.item.name}
+            subtitle={row.item.brand ?? ""}
+            href={`/raw-materials/packaging/${row.item.id}`}
+            requester={requestedBy(row.created_by)}
+            requestedAt={requestedAt(row.updated_at)}
+          />
+          <PriceComparison oldPrice={row.current} newPrice={row.price_per_piece} unit={t("piece")} labels={labels} />
+          <p className="text-[13px] text-[#3d3f3a]">{t("priceChange.affected", { count: row.affected })}</p>
+        </>
+      ),
+    })),
+    ...requestRows.map((row) => {
+      const label = row.action === "EDIT" ? t("approvalKinds.edit") : t("approvalKinds.archive");
+      return {
+        kind: "change" as const,
+        id: row.id,
+        name: row.title,
+        label,
+        body: (
+          <>
+            <Header
+              kind={label}
+              title={row.title}
+              subtitle={row.subtitle}
+              href={row.href}
+              requester={requestedBy(row.requested_by)}
+              requestedAt={requestedAt(row.created_at)}
+            />
+            {row.changes.length > 0 && <ChangeTable changes={row.changes} />}
+            {row.reason && (
+              <p className="text-sm">
+                {t("requests.reason")}: {row.reason}
+              </p>
+            )}
+          </>
+        ),
+      };
+    }),
+  ];
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex min-w-0 flex-col gap-1.5">
@@ -183,173 +378,7 @@ export default async function ApprovalsPage({
         <p className="rounded-[20px] bg-white p-6 text-sm text-[#3d3f3a]">{t("approvalsEmpty")}</p>
       )}
 
-      <div className="grid items-start gap-4 lg:grid-cols-2">
-        {(materials.data ?? []).map((material) => {
-          const pack = material.material_packs.find((p) => p.status === "PENDING");
-          const price = pack?.material_price_versions.find((p) => p.status === "PENDING");
-          return (
-            <article key={material.id} className={cardClass}>
-              <Header
-                kind={t("approvalKinds.material")}
-                title={material.name}
-                subtitle={material.no_brand ? t("noBrand") : (material.brand ?? "")}
-                href={`/raw-materials/${material.id}`}
-                requester={requestedBy(material.created_by)}
-                requestedAt={requestedAt(material.updated_at)}
-              />
-              <dl className="grid grid-cols-3 gap-2 text-sm">
-                <Item label={t("form.type")} value={material.material_types?.name} />
-                <Item label={t("form.pack")} value={pack ? `${pack.pack_quantity} ${pack.unit}` : null} />
-                <Item
-                  label={t("form.price")}
-                  value={price ? `RM${formatMoney(price.price)}` : t("noApprovedCost")}
-                />
-              </dl>
-              {pack && price && (
-                <p className="text-sm">
-                  {t("unitCost")}:{" "}
-                  <span className="font-semibold tabular-nums">
-                    {unitCostText(price.price, pack.pack_quantity, pack.unit)}
-                  </span>
-                </p>
-              )}
-              {price?.free_reason && (
-                <p className="text-[13px] text-[#3d3f3a]">
-                  {t("form.freeReason")}: {price.free_reason}
-                </p>
-              )}
-              <ReviewActions kind="material" id={material.id} />
-            </article>
-          );
-        })}
-
-        {(packs.data ?? []).map((pack) => {
-          const price = pack.material_price_versions.find((p) => p.status === "PENDING");
-          return (
-            <article key={pack.id} className={cardClass}>
-              <Header
-                kind={t("approvalKinds.pack")}
-                title={pack.materials.name}
-                subtitle={pack.materials.brand ?? ""}
-                href={`/raw-materials/${pack.materials.id}`}
-                requester={requestedBy(pack.created_by)}
-                requestedAt={requestedAt(pack.updated_at)}
-              />
-              <dl className="grid grid-cols-3 gap-2 text-sm">
-                <Item label={t("form.pack")} value={`${pack.pack_quantity} ${pack.unit}`} />
-                <Item label={t("form.price")} value={price ? `RM${formatMoney(price.price)}` : null} />
-                <Item label={t("unitCost")} value={unitCostText(price?.price, pack.pack_quantity, pack.unit)} />
-              </dl>
-              <ReviewActions kind="pack" id={pack.id} />
-            </article>
-          );
-        })}
-
-        {priceRows.map((row) => (
-          <article key={row.id} className={cardClass}>
-            <Header
-              kind={t("approvalKinds.price")}
-              title={row.pack.materials.name}
-              subtitle={`${row.pack.materials.brand ?? ""} · ${row.pack.pack_quantity} ${row.pack.unit}`}
-              href={`/raw-materials/${row.pack.materials.id}`}
-              requester={requestedBy(row.created_by)}
-              requestedAt={requestedAt(row.updated_at)}
-            />
-            {row.pack_quantity !== null &&
-              row.unit !== null &&
-              (row.pack_quantity !== row.pack.pack_quantity || row.unit !== row.pack.unit) && (
-                <p className="text-sm font-semibold">
-                  {t("priceChange.sizeChange", {
-                    old: `${row.pack.pack_quantity} ${row.pack.unit}`,
-                    new: `${row.pack_quantity} ${row.unit}`,
-                  })}
-                </p>
-              )}
-            <PriceComparison
-              oldPrice={row.current}
-              newPrice={row.price}
-              unit={row.unit ?? row.pack.unit}
-              quantity={row.pack_quantity ?? row.pack.pack_quantity}
-              labels={labels}
-            />
-            <p className="text-[13px] text-[#3d3f3a]">{t("priceChange.affected", { count: row.affected })}</p>
-            {row.unit !== null &&
-              row.unit !== row.pack.unit &&
-              row.pack.materials.cost_pack_id === row.pack.id &&
-              row.affected > 0 && (
-                <p role="status" className="text-sm font-semibold text-[#c4161c]">
-                  {t("priceChange.unitWarning", { count: row.affected, old: row.pack.unit, new: row.unit })}
-                </p>
-              )}
-            <ReviewActions kind="price" id={row.id} />
-          </article>
-        ))}
-
-        {(packagingItems.data ?? []).map((item) => {
-          const price = item.packaging_prices.find((p) => p.status === "PENDING");
-          return (
-            <article key={item.id} className={cardClass}>
-              <Header
-                kind={t("approvalKinds.packaging")}
-                title={item.name}
-                subtitle={item.brand ?? ""}
-                href={`/raw-materials/packaging/${item.id}`}
-                requester={requestedBy(item.created_by)}
-                requestedAt={requestedAt(item.updated_at)}
-              />
-              <dl className="grid grid-cols-2 gap-2 text-sm">
-                <Item
-                  label={t("packaging.pricePerPiece")}
-                  value={price ? `RM${formatMoney(price.price_per_piece)}` : t("noApprovedCost")}
-                />
-                <Item label={t("form.freeReason")} value={price?.free_reason} />
-              </dl>
-              <ReviewActions kind="packaging" id={item.id} />
-            </article>
-          );
-        })}
-
-        {packagingPriceRows.map((row) => (
-          <article key={row.id} className={cardClass}>
-            <Header
-              kind={t("approvalKinds.packagingPrice")}
-              title={row.item.name}
-              subtitle={row.item.brand ?? ""}
-              href={`/raw-materials/packaging/${row.item.id}`}
-              requester={requestedBy(row.created_by)}
-              requestedAt={requestedAt(row.updated_at)}
-            />
-            <PriceComparison
-              oldPrice={row.current}
-              newPrice={row.price_per_piece}
-              unit={t("piece")}
-              labels={labels}
-            />
-            <p className="text-[13px] text-[#3d3f3a]">{t("priceChange.affected", { count: row.affected })}</p>
-            <ReviewActions kind="packagingPrice" id={row.id} />
-          </article>
-        ))}
-
-        {requestRows.map((row) => (
-          <article key={row.id} className={cardClass}>
-            <Header
-              kind={row.action === "EDIT" ? t("approvalKinds.edit") : t("approvalKinds.archive")}
-              title={row.title}
-              subtitle={row.subtitle}
-              href={row.href}
-              requester={requestedBy(row.requested_by)}
-              requestedAt={requestedAt(row.created_at)}
-            />
-            {row.changes.length > 0 && <ChangeTable changes={row.changes} />}
-            {row.reason && (
-              <p className="text-sm">
-                {t("requests.reason")}: {row.reason}
-              </p>
-            )}
-            <ReviewActions kind="change" id={row.id} />
-          </article>
-        ))}
-      </div>
+      {total > 0 && <ApprovalList cards={cards} />}
     </div>
   );
 }

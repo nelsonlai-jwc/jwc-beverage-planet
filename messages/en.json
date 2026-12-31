@@ -1132,6 +1132,49 @@
       "markUnavailable": "Set Unavailable",
       "markAvailable": "Set Available",
       "note": "Unavailable: not offered in the recipe ingredient list or calibration bean list. Recipes that already use it are not affected."
+    },
+    "returnPresets": {
+      "naming": "Name doesn't follow the naming rule: Title Case, only brand words may be in capitals.",
+      "duplicate": "Same as an existing material. Use the existing one.",
+      "wrongType": "Wrong material type.",
+      "packSize": "Pack size or unit is wrong.",
+      "price": "Price looks wrong. Please check it.",
+      "brand": "Brand or No brand is wrong.",
+      "priceJump": "Price change is very large. Please confirm the price is correct.",
+      "freeReason": "Free item (price 0) has no reason.",
+      "missingInfo": "Photo or details are missing."
+    },
+    "aiReview": {
+      "run": "AI review",
+      "again": "AI review again",
+      "running": "AI is reviewing…",
+      "failed": "AI review failed. Please try again later.",
+      "verdict": {
+        "APPROVE": "Suggest approve",
+        "CHECK": "Please check",
+        "RETURN": "Suggest return"
+      }
+    },
+    "bulk": {
+      "select": "Select",
+      "selectAll": "Select all ({count})",
+      "barLabel": "Selected requests",
+      "selected": "{count} selected",
+      "working": "Working {done}/{total}…",
+      "cancel": "Cancel",
+      "back": "Back",
+      "aiReview": "AI review",
+      "aiProgress": "AI reviewing {done}/{total}",
+      "approveTitle": "Approve {count} requests",
+      "approveNote": "Each selected request is approved the same as its own Approve button. New prices count toward drink cost at once.",
+      "approveConfirm": "Approve {count}",
+      "returnTitle": "Return {count} requests",
+      "returnNote": "Each request goes back to its submitter with its own reason. Reasons from the AI review are already filled in, and you can edit them.",
+      "returnReasonsRequired": "{count, plural, one {# request has no reason yet.} other {# requests have no reason yet.}} Write one for each before returning.",
+      "returnConfirm": "Return {count}",
+      "resultApproved": "Approved: {count}",
+      "resultReturned": "Returned: {count}",
+      "resultSkipped": "Skipped: {count}"
     }
   },
   "Recipes": {

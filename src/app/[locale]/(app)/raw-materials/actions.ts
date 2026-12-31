@@ -563,6 +563,45 @@ export async function review(
   return { ok: true };
 }
 
+export type BulkReviewItem = { kind: ReviewKind | "change"; id: string; reason?: string };
+export type BulkReviewResult = { kind: ReviewKind | "change"; id: string; ok: boolean; error: string | null };
+
+/**
+ * Pending approval list: approves or returns many requests in one database call; each goes
+ * through the same function as its card's own button. The page sends them in small batches.
+ */
+export async function bulkReview(
+  items: BulkReviewItem[],
+  decision: "approve" | "return",
+): Promise<BulkReviewResult[]> {
+  if (!items.length || items.length > 100) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("bulk_review_material_requests", {
+    p_items: items.map((item) => ({ kind: item.kind, id: item.id, reason: item.reason?.trim() ?? "" })),
+    p_approve: decision === "approve",
+  });
+  refresh();
+  if (error || !Array.isArray(data)) {
+    const code = fail(error);
+    return items.map((item) => ({ kind: item.kind, id: item.id, ok: false, error: code.ok ? "UNKNOWN" : code.error }));
+  }
+  const results = (data as BulkReviewResult[]).map((r) => ({
+    ...r,
+    error: r.ok ? null : [...KNOWN_ERRORS, "DUPLICATE"].includes(r.error ?? "") ? r.error : "UNKNOWN",
+  }));
+  const reasonOf = new Map(items.map((item) => [item.id, item.reason ?? ""]));
+  for (const r of results) {
+    if (!r.ok) continue;
+    await notifyReviewResult(supabase, {
+      kind: r.kind,
+      id: r.id,
+      approved: decision === "approve",
+      reason: reasonOf.get(r.id),
+    });
+  }
+  return results;
+}
+
 // CSV import ------------------------------------------------------------
 
 /** Creates every row in one transaction; the page has already checked each row. */

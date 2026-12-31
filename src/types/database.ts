@@ -3607,6 +3607,10 @@ export type Database = {
         Args: { p_menu_id: string; p_reason?: string }
         Returns: undefined
       }
+      bulk_review_material_requests: {
+        Args: { p_approve: boolean; p_items: Json }
+        Returns: Json
+      }
       calculate_recipe_cost: { Args: { p_version_id: string }; Returns: Json }
       copy_recipe: {
         Args: {

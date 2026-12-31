@@ -1,7 +1,7 @@
 "use client";
 
 import { toast, type ToastKey } from "@/components/ui/toast";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import {
   review,
@@ -9,7 +9,10 @@ import {
   type ActionResult,
   type ReviewKind,
 } from "@/app/[locale]/(app)/raw-materials/actions";
+import { aiReviewMaterialRequest } from "@/app/[locale]/(app)/raw-materials/ai-review";
 import { useRouter } from "@/i18n/navigation";
+import { MATERIAL_RETURN_PRESETS } from "@/lib/materials/return-presets";
+import { AiResult, togglePresetLine, useAiReason, type AiState } from "./AiReview";
 import { divide, formatUnitCost } from "@/lib/materials/decimal";
 import { UNITS, type MeasureUnit } from "@/lib/recipes/types";
 import { errorClass, inputClass, primaryButtonClass, secondaryButtonClass } from "./ui";
@@ -36,34 +39,109 @@ export function useAction() {
   return { error, pending, run };
 }
 
-/** Admin: Approve, or Return with a reason (ch. 19.3). "change" is an edit or delete request. */
-export function ReviewActions({ kind, id }: { kind: ReviewKind | "change"; id: string }) {
+/** Preset reason tags above a return reason box; a tap adds or removes its line. */
+export function PresetTags({
+  reason,
+  onChange,
+  disabled,
+}: {
+  reason: string;
+  onChange: (reason: string) => void;
+  disabled?: boolean;
+}) {
+  const t = useTranslations("RawMaterials.returnPresets");
+  const lines = reason.split("\n").map((line) => line.trim());
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {MATERIAL_RETURN_PRESETS.map((key) => {
+        const text = t(key);
+        const on = lines.includes(text);
+        return (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={on}
+            disabled={disabled}
+            onClick={() => onChange(togglePresetLine(reason, text))}
+            className={`rounded-full border-[1.5px] border-black px-2.5 py-1 text-left text-[13px] disabled:opacity-50 ${
+              on ? "bg-black text-white" : "bg-white"
+            }`}
+          >
+            {text}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * Admin: Approve, or Return with a reason (ch. 19.3). "change" is an edit or delete request.
+ * AI review gives a suggestion; its reason is filled into the return box. The pending list
+ * passes `ai`/`onAi` so its bulk AI review shows here too; elsewhere the card keeps its own.
+ */
+export function ReviewActions({
+  kind,
+  id,
+  ai: sharedAi,
+  onAi,
+}: {
+  kind: ReviewKind | "change";
+  id: string;
+  ai?: AiState;
+  onAi?: () => void;
+}) {
   const t = useTranslations("RawMaterials.review");
+  const ta = useTranslations("RawMaterials.aiReview");
+  const locale = useLocale();
   const { error, pending, run } = useAction();
   const decide = (decision: "approve" | "return", reason = "") =>
     kind === "change" ? reviewChangeRequest(id, decision, reason) : review(kind, id, decision, reason);
   const [returning, setReturning] = useState(false);
   const [reason, setReason] = useState("");
+  const [touched, setTouched] = useState(false);
+  const [ownAi, setOwnAi] = useState<AiState | undefined>();
+  const ai = onAi ? sharedAi : ownAi;
+  const aiReason = useAiReason();
+
+  async function runAi() {
+    if (onAi) return onAi();
+    setOwnAi({ status: "running" });
+    try {
+      const result = await aiReviewMaterialRequest(kind, id, locale);
+      setOwnAi(result.ok ? { status: "done", review: result.review } : { status: "failed" });
+    } catch {
+      setOwnAi({ status: "failed" });
+    }
+  }
+  const changeReason = (value: string) => {
+    setReason(value);
+    setTouched(true);
+  };
+  // Until the Admin types, the box follows the latest AI suggestion.
+  const shownReason = touched ? reason : reason || aiReason(ai);
 
   return (
     <div className="flex flex-col gap-3">
+      <AiResult state={ai} />
       {returning ? (
         <div className="flex flex-col gap-2">
+          <PresetTags reason={shownReason} onChange={changeReason} disabled={pending} />
           <label htmlFor={`reason-${id}`} className="text-sm font-semibold">
             {t("reason")}
           </label>
           <textarea
             id={`reason-${id}`}
-            rows={2}
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
+            rows={3}
+            value={shownReason}
+            onChange={(event) => changeReason(event.target.value)}
             className="w-full rounded-xl border border-black/35 bg-white px-3 py-2.5 text-base focus:border-black focus:outline-none"
           />
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              disabled={pending || !reason.trim()}
-              onClick={() => run(() => decide("return", reason), () => setReturning(false), "returned")}
+              disabled={pending || !shownReason.trim()}
+              onClick={() => run(() => decide("return", shownReason), () => setReturning(false), "returned")}
               className={primaryButtonClass}
             >
               {t("confirmReturn")}
@@ -90,6 +168,14 @@ export function ReviewActions({ kind, id }: { kind: ReviewKind | "change"; id: s
             className={secondaryButtonClass}
           >
             {t("return")}
+          </button>
+          <button
+            type="button"
+            disabled={pending || ai?.status === "running"}
+            onClick={runAi}
+            className={secondaryButtonClass}
+          >
+            {ai?.status === "done" ? ta("again") : ta("run")}
           </button>
         </div>
       )}
