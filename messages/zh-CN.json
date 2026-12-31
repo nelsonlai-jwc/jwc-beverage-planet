@@ -1174,8 +1174,13 @@
       "returnConfirm": "退回 {count} 项",
       "resultApproved": "已批准：{count}",
       "resultReturned": "已退回：{count}",
-      "resultSkipped": "已跳过：{count}"
-    }
+      "resultSkipped": "已跳过：{count}",
+      "review": "审核"
+    },
+    "approvalType": "申请类型",
+    "allApprovalTypes": "全部申请类型",
+    "apply": "应用",
+    "approvalsNoMatch": "没有符合筛选条件的申请。"
   },
   "Recipes": {
     "intro": "建立、复制和修改分店配方。新版本需 Admin 批准后才生效。",

@@ -1174,8 +1174,13 @@
       "returnConfirm": "Pulangkan {count}",
       "resultApproved": "Diluluskan: {count}",
       "resultReturned": "Dipulangkan: {count}",
-      "resultSkipped": "Dilangkau: {count}"
-    }
+      "resultSkipped": "Dilangkau: {count}",
+      "review": "Semak"
+    },
+    "approvalType": "Jenis permohonan",
+    "allApprovalTypes": "Semua jenis permohonan",
+    "apply": "Guna",
+    "approvalsNoMatch": "Tiada permohonan yang sepadan dengan penapis ini."
   },
   "Recipes": {
     "intro": "Cipta, salin dan semak semula resipi cawangan. Admin meluluskan sebelum sesuatu versi diaktifkan.",

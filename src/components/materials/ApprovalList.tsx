@@ -1,14 +1,14 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { bulkReview, type BulkReviewItem, type BulkReviewResult, type ReviewKind } from "@/app/[locale]/(app)/raw-materials/actions";
 import { aiReviewMaterialRequest } from "@/app/[locale]/(app)/raw-materials/ai-review";
 import { LoadMore, PageSizeSelect, usePaging } from "@/components/common/Paging";
 import { toast } from "@/components/ui/toast";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { AiResult, useAiReason, type AiState } from "./AiReview";
-import { PresetTags, ReviewActions } from "./ReviewActions";
+import { PresetTags } from "./ReviewActions";
 import { cardClass, errorClass, primaryButtonClass, secondaryButtonClass } from "./ui";
 
 export type ApprovalCard = {
@@ -17,8 +17,10 @@ export type ApprovalCard = {
   /** Item name and request type, for the return list and the skipped list. */
   name: string;
   label: string;
-  /** Card details, drawn on the server. */
-  body: ReactNode;
+  /** One line under the name: type, brand, pack / price, who and when. */
+  meta: string;
+  /** Detail page, where the request is approved, returned or AI-reviewed one by one. */
+  href: string;
 };
 
 // Sent to the server this many at a time, so each call (and its emails) ends quickly.
@@ -27,8 +29,9 @@ const smallButton =
   "inline-flex h-9 items-center justify-center rounded-full border border-black bg-white px-4 text-sm font-semibold hover:bg-black/5 disabled:opacity-50";
 
 /**
- * Raw material requests waiting for approval. Each card has its own Approve / Return /
- * AI review; Select mode ticks several and approves, returns or AI-reviews them all.
+ * Raw material requests waiting for approval, listed like the recipe Pending approval tab:
+ * each row opens its detail page to review it; Select mode ticks several and approves,
+ * returns or AI-reviews them all.
  */
 export function ApprovalList({ cards }: { cards: ApprovalCard[] }) {
   const t = useTranslations("RawMaterials.bulk");
@@ -98,33 +101,35 @@ export function ApprovalList({ cards }: { cards: ApprovalCard[] }) {
         </span>
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <ul className="flex flex-col gap-3">
         {cards.slice(0, paging.limit).map((c) => (
-          <article
-            key={c.id}
-            className={`${cardClass} relative ${selecting ? "pl-12 sm:pl-14" : ""} ${selecting && picked.has(c.id) ? "ring-2 ring-black" : ""}`}
-          >
-            {/* In select mode a tap anywhere on the card ticks it. */}
+          <li key={c.id} className="relative">
+            {/* In select mode a tap anywhere on the card ticks it instead of opening it. */}
             {selecting && (
               <label className="absolute inset-0 z-10 cursor-pointer rounded-[20px]">
                 <span className="sr-only">{c.name}</span>
                 <input
                   type="checkbox"
-                  className="absolute left-4 top-6 size-5 accent-black sm:left-5"
+                  className="absolute left-4 top-1/2 size-5 -translate-y-1/2 accent-black sm:left-5"
                   checked={picked.has(c.id)}
                   onChange={() => toggle(c.id)}
                 />
               </label>
             )}
-            {c.body}
-            {selecting ? (
-              <AiResult state={ai[c.id]} />
-            ) : (
-              <ReviewActions kind={c.kind} id={c.id} ai={ai[c.id]} onAi={() => runAi([c])} />
-            )}
-          </article>
+            <Link
+              href={c.href}
+              className={`${cardClass} flex-row flex-wrap items-center justify-between hover:ring-2 hover:ring-black ${selecting ? "pl-12 sm:pl-14" : ""} ${selecting && picked.has(c.id) ? "ring-2 ring-black" : ""}`}
+            >
+              <span className="flex min-w-0 flex-col gap-1">
+                <span className="text-base font-semibold">{c.name}</span>
+                <span className="text-sm text-[#3d3f3a]">{c.meta}</span>
+                <AiResult state={ai[c.id]} />
+              </span>
+              <span className="text-sm font-semibold underline">{t("review")}</span>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
       <LoadMore shown={paging.limit} total={cards.length} onMore={paging.more} />
 
       {selecting && (
