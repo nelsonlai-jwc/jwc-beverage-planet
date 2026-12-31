@@ -3,6 +3,7 @@
 import { toast, type ToastKey } from "@/components/ui/toast";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   review,
   reviewChangeRequest,
@@ -103,6 +104,19 @@ export function ReviewActions({
   const [ownAi, setOwnAi] = useState<AiState | undefined>();
   const ai = onAi ? sharedAi : ownAi;
   const aiReason = useAiReason();
+  // Opened from the Pending approval list: go back to it, with its filters, after a decision.
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const backToList = () => {
+    if (searchParams.get("from") !== "approvals") return;
+    const back = new URLSearchParams();
+    for (const key of ["q", "type"]) {
+      const value = searchParams.get(key);
+      if (value) back.set(key, value);
+    }
+    const qs = back.toString();
+    router.push(`/raw-materials/approvals${qs ? `?${qs}` : ""}`);
+  };
 
   async function runAi() {
     if (onAi) return onAi();
@@ -141,7 +155,16 @@ export function ReviewActions({
             <button
               type="button"
               disabled={pending || !shownReason.trim()}
-              onClick={() => run(() => decide("return", shownReason), () => setReturning(false), "returned")}
+              onClick={() =>
+                run(
+                  () => decide("return", shownReason),
+                  () => {
+                    setReturning(false);
+                    backToList();
+                  },
+                  "returned",
+                )
+              }
               className={primaryButtonClass}
             >
               {t("confirmReturn")}
@@ -156,7 +179,7 @@ export function ReviewActions({
           <button
             type="button"
             disabled={pending}
-            onClick={() => run(() => decide("approve"), undefined, "approved")}
+            onClick={() => run(() => decide("approve"), backToList, "approved")}
             className={primaryButtonClass}
           >
             {t("approve")}

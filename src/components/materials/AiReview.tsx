@@ -15,19 +15,19 @@ const verdictClass = {
 export function AiResult({ state }: { state?: AiState }) {
   const t = useTranslations("RawMaterials.aiReview");
   if (!state) return null;
-  if (state.status === "running") return <p className="text-sm font-semibold">{t("running")}</p>;
-  if (state.status === "failed") return <p className="text-sm font-semibold text-[#c4161c]">{t("failed")}</p>;
+  if (state.status === "running") return <span className="text-sm font-semibold">{t("running")}</span>;
+  if (state.status === "failed") return <span className="text-sm font-semibold text-[#c4161c]">{t("failed")}</span>;
   const { review } = state;
   const first = review.issues[0];
   return (
-    <div className="flex flex-col gap-1.5 text-sm">
+    <span className="flex flex-col gap-1.5 text-sm">
       <span className={`self-start rounded-full px-3 py-1 font-semibold ${verdictClass[review.verdict]}`}>
         {t(`verdict.${review.verdict}`)}
       </span>
       {review.verdict !== "APPROVE" && (first || review.summary) && (
         <span>{first ? `${first.where}: ${first.problem}` : review.summary}</span>
       )}
-    </div>
+    </span>
   );
 }
 

@@ -1174,8 +1174,13 @@
       "returnConfirm": "Return {count}",
       "resultApproved": "Approved: {count}",
       "resultReturned": "Returned: {count}",
-      "resultSkipped": "Skipped: {count}"
-    }
+      "resultSkipped": "Skipped: {count}",
+      "review": "Review"
+    },
+    "approvalType": "Request type",
+    "allApprovalTypes": "All request types",
+    "apply": "Apply",
+    "approvalsNoMatch": "No requests match these filters."
   },
   "Recipes": {
     "intro": "Create, copy and revise outlet recipes. Admin approves before a version goes live.",
